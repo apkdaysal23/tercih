@@ -174,14 +174,24 @@
     @keyframes pulse { 50% { opacity: 0.4; } }
 
     .container { max-width: 1520px; margin: 0 auto; padding: 18px 20px 60px; transition: padding-left 0.24s ease, padding-right 0.24s ease; }
-    @media (min-width: 1180px) {
+    @media (min-width: 1080px) {
       body.drawer-open .container { padding-right: 390px; }
       body.fav-drawer-open .container { padding-left: 390px; }
       body.drawer-open.fav-drawer-open .container {
-        padding-left: 350px;
-        padding-right: 350px;
+        padding-left: 345px;
+        padding-right: 345px;
       }
-      body.drawer-open.fav-drawer-open .side-drawer { width: 335px; }
+      body.drawer-open.fav-drawer-open .side-drawer { width: 332px; }
+    }
+    @media (min-width: 1080px) and (max-width: 1440px) {
+      .side-drawer { width: 340px; }
+      body.drawer-open .container { padding-right: 356px; }
+      body.fav-drawer-open .container { padding-left: 356px; }
+      body.drawer-open.fav-drawer-open .side-drawer { width: 300px; }
+      body.drawer-open.fav-drawer-open .container {
+        padding-left: 312px;
+        padding-right: 312px;
+      }
     }
 
     .upload-panel {
@@ -300,7 +310,15 @@
     tbody tr:hover { background: var(--surface-2); }
     tbody tr.in-basket { background: rgba(13, 148, 136, 0.08); }
     tbody tr.in-fav { box-shadow: inset 3px 0 0 var(--warn); }
-    .action-pair { display: flex; gap: 4px; align-items: center; }
+    .action-pair { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+    .action-pair .btn-icon { width: 30px; height: 24px; padding: 0; font-size: 12px; justify-content: center; }
+    .main-table th, .main-table td { padding: 9px 7px; }
+    body.drawer-open .main-table th,
+    body.drawer-open .main-table td,
+    body.fav-drawer-open .main-table th,
+    body.fav-drawer-open .main-table td { padding: 8px 6px; font-size: 12.5px; }
+    .code-stack { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+    .code-sub { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; font-size: 11px; }
     .btn-fav-active { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
     .btn-tercih-active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
     .btn-cmp-active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
@@ -636,6 +654,10 @@
 
     /* Mobile Responsiveness */
     @media (max-width: 768px) {
+      .action-pair { flex-direction: row; gap: 6px; }
+      .action-pair .btn-icon { width: auto; height: auto; padding: 6px 9px; font-size: 13px; }
+      .code-stack { align-items: flex-end; }
+      .code-sub { justify-content: flex-end; }
       .topbar-inner { padding: 8px 12px; gap: 8px; }
       .brand-logo { width: 34px; height: 34px; font-size: 14px; }
       .brand h1 { font-size: 14px; }
@@ -971,19 +993,17 @@
             </label>
           </div>
           <div class="table-wrap">
-            <table class="mobile-cards-table">
+            <table class="mobile-cards-table main-table">
               <thead>
                 <tr>
-                  <th style="width:108px;">Fav / Seç / Kıy.</th>
-                  <th class="sortable" data-sort="level">Öğrenim ↕</th>
-                  <th class="sortable" data-sort="osymCode">ÖSYM Kodu ↕</th>
-                  <th class="sortable" data-sort="sbCode">SB</th>
-                  <th class="sortable" data-sort="city">İl ↕</th>
+                  <th style="width:42px; text-align:center;">Seç</th>
+                  <th class="sortable" data-sort="osymCode" style="width:112px;">ÖSYM / Öğr. ↕</th>
+                  <th class="sortable" data-sort="city" style="width:108px;">İl ↕</th>
                   <th class="sortable" data-sort="hospital">Kurum / Hastane Adı ↕</th>
-                  <th class="sortable" data-sort="title">Kadro Ünvanı / Bölüm ↕</th>
-                  <th class="sortable" data-sort="quota">Kontenjan ↕</th>
-                  <th>Nitelik &amp; Açıklama</th>
-                  <th style="width:60px;">Detay</th>
+                  <th class="sortable" data-sort="title">Kadro Ünvanı ↕</th>
+                  <th class="sortable" data-sort="quota" style="width:58px;">Kont. ↕</th>
+                  <th style="width:82px;">Nitelik</th>
+                  <th style="width:58px;">Detay</th>
                 </tr>
               </thead>
               <tbody id="mainTableBody"></tbody>
@@ -2583,7 +2603,7 @@ service cloud.firestore {
         document.getElementById('btnNextPage').disabled = state.page >= totalPages;
 
         if (!slice.length) {
-          tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:30px;" class="muted">Arama kriterlerinize uygun kadro bulunamadı.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:30px;" class="muted">Arama kriterlerinize uygun kadro bulunamadı.</td></tr>';
           return;
         }
 
@@ -2596,7 +2616,7 @@ service cloud.firestore {
             const desc = state.nits[c] || 'Kılavuz nitelik kodu';
             return `<span class="${isSpecialNit(c) ? 'nit-pill special' : 'nit-pill'}" title="${esc(c + ': ' + desc)}" data-nit-click="${esc(c)}">${esc(c)}</span>`;
           }).join('');
-          const noteBadge = r.note ? `<div style="margin-top:4px;"><span class="badge badge-warn" style="cursor:pointer;" data-detail-id="${r.id}" title="${esc(r.note)}">📝 Açıklama Var</span></div>` : '';
+          const noteBadge = r.note ? `<div style="margin-top:4px;"><span class="badge badge-warn" style="cursor:pointer;" data-detail-id="${r.id}" title="${esc(r.note)}">📝 Açıklama</span></div>` : '';
 
           const rowCls = [inB ? 'in-basket' : '', inF ? 'in-fav' : '', inC ? 'in-compare' : ''].filter(Boolean).join(' ');
           return `<tr class="${rowCls}">
@@ -2607,15 +2627,21 @@ service cloud.firestore {
                 <button class="btn btn-sm btn-icon ${inC ? 'btn-cmp-active' : ''}" data-cmp-toggle="${esc(r.osymCode)}" title="${inC ? 'Karşılaştırmadan çıkar' : 'Karşılaştırmaya ekle'}">⚖️</button>
               </div>
             </td>
-            <td data-label="Öğrenim"><span class="badge ${lvlBadge}">${esc(r.level)}</span></td>
-            <td data-label="ÖSYM Kodu"><span class="code-chip" data-copy="${esc(r.osymCode)}">${esc(r.osymCode)}</span></td>
-            <td data-label="SB Kodu" class="muted mono">${esc(r.sbCode || '—')}</td>
-            <td data-label="İl / Teşkilat"><strong>${esc(r.city)}</strong> <span class="muted" style="font-size:11px;">(${esc(r.teskilat)})</span></td>
-            <td data-label="Kurum / Hastane"><div style="font-weight:600;">${esc(r.hospital)}</div><span class="badge badge-gray" style="margin-top:3px;">${esc(r.hospitalType)}</span></td>
-            <td data-label="Kadro Ünvanı"><strong>${esc(r.title)}</strong></td>
+            <td data-label="ÖSYM / Öğrenim">
+              <div class="code-stack">
+                <span class="code-chip" data-copy="${esc(r.osymCode)}">${esc(r.osymCode)}</span>
+                <div class="code-sub">
+                  <span class="badge ${lvlBadge}" style="font-size:10px; padding:1px 6px;">${esc(r.level)}</span>
+                  ${r.sbCode ? `<span class="muted mono" title="SB Kodu">SB:${esc(r.sbCode)}</span>` : ''}
+                </div>
+              </div>
+            </td>
+            <td data-label="İl / Teşkilat"><strong>${esc(r.city)}</strong><div class="muted" style="font-size:11px;">(${esc(r.teskilat)})</div></td>
+            <td data-label="Kurum / Hastane"><div style="font-weight:600; line-height:1.35;">${esc(r.hospital)}</div><span class="badge badge-gray" style="margin-top:3px;">${esc(r.hospitalType)}</span></td>
+            <td data-label="Kadro Ünvanı"><strong style="line-height:1.35; display:inline-block;">${esc(r.title)}</strong></td>
             <td data-label="Kontenjan"><span class="kontenjan-box">${r.quota}</span></td>
             <td data-label="Nitelik">${nitsHtml}${noteBadge}</td>
-            <td data-label="İşlem"><button class="btn btn-sm" data-detail-id="${r.id}">Detay</button></td>
+            <td data-label="İşlem"><button class="btn btn-sm" style="padding:5px 8px;" data-detail-id="${r.id}">Detay</button></td>
           </tr>`;
         }).join('');
       }
