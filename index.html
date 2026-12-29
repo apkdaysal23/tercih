@@ -303,6 +303,82 @@
     .action-pair { display: flex; gap: 4px; align-items: center; }
     .btn-fav-active { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
     .btn-tercih-active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .btn-cmp-active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    tbody tr.in-compare { outline: 1px dashed rgba(2, 132, 199, 0.45); outline-offset: -1px; }
+
+    /* Multi-Hospital Comparison Table */
+    .compare-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+    }
+    .compare-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13px;
+      min-width: 640px;
+    }
+    .compare-table th, .compare-table td {
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      padding: 10px 12px;
+      vertical-align: top;
+      min-width: 240px;
+      max-width: 310px;
+    }
+    .compare-table tr:last-child td { border-bottom: none; }
+    .compare-table th:last-child, .compare-table td:last-child { border-right: none; }
+    .compare-table th.cmp-label-col,
+    .compare-table td.cmp-label-col {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      width: 175px;
+      min-width: 155px;
+      max-width: 185px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      box-shadow: 2px 0 6px rgba(15, 23, 42, 0.06);
+    }
+    body.dark .compare-table th.cmp-label-col,
+    body.dark .compare-table td.cmp-label-col {
+      box-shadow: 2px 0 8px rgba(0, 0, 0, 0.35);
+    }
+    .compare-table thead th {
+      background: var(--surface-2);
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 13px;
+      color: var(--text);
+      white-space: normal;
+    }
+    .compare-table thead th.cmp-label-col {
+      z-index: 4;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-size: 11.5px;
+    }
+    .cmp-best {
+      background: rgba(13, 148, 136, 0.09);
+    }
+    .cmp-best-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 10.5px;
+      font-weight: 800;
+      margin-left: 4px;
+    }
 
     .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
     .badge-blue { background: var(--primary-soft); color: var(--primary); }
@@ -436,7 +512,7 @@
     }
     body.dark .drawer-edge-btn { color: #0b1120; }
     .drawer-edge-btn:hover { padding-right: 13px; }
-    body.drawer-open .drawer-edge-btn { opacity: 0; pointer-events: none; transform: translate(100%, -50%); }
+    body.drawer-open .drawer-edge-btn:not(.left) { opacity: 0; pointer-events: none; transform: translate(100%, -50%); }
 
     .drawer-edge-btn.left {
       right: auto;
@@ -632,7 +708,7 @@
         font-size: 12px;
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
       }
-      body.drawer-open .drawer-edge-btn { transform: translateY(80px); }
+      body.drawer-open .drawer-edge-btn:not(.left) { transform: translateY(80px); }
       .drawer-edge-btn.left {
         top: auto;
         bottom: 12px;
@@ -647,6 +723,19 @@
       .modal { padding: 14px; max-height: 92vh; }
       .detail-grid { grid-template-columns: 1fr; }
       .city-grid { grid-template-columns: 1fr; }
+      .compare-table th.cmp-label-col,
+      .compare-table td.cmp-label-col {
+        width: 112px;
+        min-width: 106px;
+        max-width: 118px;
+        font-size: 10.5px;
+        padding: 8px 7px;
+      }
+      .compare-table th, .compare-table td {
+        min-width: 195px;
+        padding: 8px 9px;
+        font-size: 12.5px;
+      }
     }
 
     @media print {
@@ -677,6 +766,7 @@
         <button class="btn btn-sm hidden" id="btnSignOut">Çıkış</button>
         <button class="btn btn-sm" id="btnToggleFavDrawer" style="border-color:var(--warn);" title="Sol Favoriler Panelini Aç / Kapat">⭐ Favoriler (<span id="favTopCount">0</span>)</button>
         <button class="btn btn-sm btn-accent" id="btnToggleDrawer" title="Sağ Tercih Listesi Panelini Aç / Kapat">📋 Tercihler (<span id="drawerTopCount">0/30</span>)</button>
+        <button class="btn btn-sm" id="btnToggleCompare" style="border-color:var(--primary);" title="Seçilen Hastaneleri Karşılaştır">⚖️ Karşılaştır (<span id="cmpTopCount">0</span>)</button>
         <button class="btn btn-sm" id="btnUploadTrigger" title="Ek veya yeni PDF kılavuz yükle">📄 PDF Ekle/Değiştir</button>
         <button class="btn btn-sm" id="btnExportCsv" title="Filtrelenmiş tabloyu Excel/CSV olarak indir">📊 Excel/CSV</button>
         <button class="btn btn-sm btn-icon" id="btnTheme" title="Gece / Gündüz Teması">🌙</button>
@@ -767,6 +857,7 @@
         <button class="tab-btn" data-tab="tab-titles">🩺 Kadro &amp; Bölüm Analizi <span class="tab-badge" id="badgeTabTitles">0</span></button>
         <button class="tab-btn" data-tab="tab-nits">🏷️ Nitelik Kodları <span class="tab-badge" id="badgeTabNits">0</span></button>
         <button class="tab-btn" data-tab="tab-basket">📋 Tercih Listem <span class="tab-badge" id="badgeTabBasket">0</span></button>
+        <button class="tab-btn" data-tab="tab-compare">⚖️ Karşılaştır <span class="tab-badge" id="badgeTabCompare">0</span></button>
         <button class="tab-btn" data-tab="tab-debug">☁️ Sistem &amp; Firestore Durumu</button>
       </nav>
 
@@ -883,7 +974,7 @@
             <table class="mobile-cards-table">
               <thead>
                 <tr>
-                  <th style="width:76px;">Fav / Seç</th>
+                  <th style="width:108px;">Fav / Seç / Kıy.</th>
                   <th class="sortable" data-sort="level">Öğrenim ↕</th>
                   <th class="sortable" data-sort="osymCode">ÖSYM Kodu ↕</th>
                   <th class="sortable" data-sort="sbCode">SB</th>
@@ -1063,6 +1154,7 @@
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="btn btn-sm" id="btnCopyBasketCodes">📋 Kodları Kopyala</button>
               <button class="btn btn-sm" id="btnExportBasketCsv">📊 Excel/CSV İndir</button>
+              <button class="btn btn-sm btn-accent" id="btnExportBasketPng" title="Tercih listeni tasarımlı PNG fotoğraf olarak indir">🖼️ PNG Görsel İndir</button>
               <button class="btn btn-sm" id="btnPrintBasket">🖨️ Yazdır</button>
               <button class="btn btn-sm btn-danger" id="btnClearBasket">🗑️ Listeyi Boşalt</button>
             </div>
@@ -1089,7 +1181,25 @@
         </div>
       </div>
 
-      <!-- TAB 7: SYSTEM & FIRESTORE STATUS -->
+      <!-- TAB 7: MULTI-HOSPITAL COMPARISON -->
+      <div class="tab-pane" id="tab-compare">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">⚖️ Çoklu Hastane &amp; Kadro Karşılaştırma</h3>
+              <div class="muted" style="font-size:13px;" id="compareSubText">Tablodan, Favorilerden veya Tercihlerden ⚖️ butonuna basarak hastaneleri yan yana kıyaslayabilirsin.</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-sm" id="btnCmpAddFavs" title="Favorilerdeki tüm kadroları karşılaştırmaya ekle">⭐ Favorilerden Ekle</button>
+              <button class="btn btn-sm" id="btnCmpAddBasket" title="Tercih listesindeki tüm kadroları karşılaştırmaya ekle">📋 Tercihlerden Ekle</button>
+              <button class="btn btn-sm btn-danger" id="btnCmpClear">🗑️ Karşılaştırmayı Temizle</button>
+            </div>
+          </div>
+          <div id="compareBody"></div>
+        </div>
+      </div>
+
+      <!-- TAB 8: SYSTEM & FIRESTORE STATUS -->
       <div class="tab-pane" id="tab-debug">
         <div class="card">
           <div class="card-header">
@@ -1148,6 +1258,7 @@ service cloud.firestore {
       <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; border-top:1px solid var(--border); padding-top:12px;">
         <a class="btn btn-sm" id="modalMapsLink" target="_blank" rel="noopener">📍 Haritada Hastaneyi Gör</a>
         <button class="btn btn-sm" id="modalCopyCode">📋 Kodu Kopyala</button>
+        <button class="btn btn-sm" id="modalToggleCompare">⚖️ Karşılaştırmaya Ekle</button>
         <button class="btn btn-sm" id="modalToggleFav">☆ Favorilere Ekle</button>
         <button class="btn btn-sm btn-primary" id="modalToggleBasket">📋 Tercih Listeme Ekle</button>
       </div>
@@ -1242,6 +1353,7 @@ service cloud.firestore {
       <button class="btn btn-sm btn-primary" id="btnDrawerSave" title="Yerel ve Firestore'a anında kaydet">💾 Kaydet</button>
       <button class="btn btn-sm" id="btnDrawerCopy" title="ÖSYM kodlarını sırayla kopyala">📋 Kodlar</button>
       <button class="btn btn-sm" id="btnDrawerCsv" title="Excel/CSV indir">📊 CSV</button>
+      <button class="btn btn-sm btn-accent" id="btnDrawerPng" title="Tercih listesini tasarımlı PNG görsel olarak indir">🖼️ PNG</button>
       <button class="btn btn-sm" id="btnDrawerClear" title="Listeyi boşalt" style="margin-left:auto;">🗑️</button>
     </div>
 
@@ -1623,6 +1735,7 @@ service cloud.firestore {
         selectedCity: null,
         basket: [],
         favorites: [],
+        compareList: [],
         rentNotes: {}, // { hospitalName: '22.000 TL 2+1 baktım' }
         hospitalLocations: {}, // { hospitalName: { ilce, source } }
         pinnedFields: {} // { fieldKey: savedValue } -> only ticked fields stay pinned
@@ -1632,6 +1745,7 @@ service cloud.firestore {
       const DB_STORE = 'datasets';
       const BASKET_KEY = 'sb_tercih_2026_3_basket_v1';
       const FAV_KEY = 'sb_tercih_2026_3_favorites_v1';
+      const COMPARE_KEY = 'sb_tercih_2026_3_compare_v1';
       const RENT_NOTES_KEY = 'sb_tercih_2026_3_rent_notes_v1';
       const HOSP_LOC_KEY = 'sb_tercih_2026_3_hosp_locs_v1';
       const PINNED_FIELDS_KEY = 'sb_tercih_2026_3_pinned_fields_v1';
@@ -1756,6 +1870,10 @@ service cloud.firestore {
         catch { state.basket = []; }
         try { state.favorites = JSON.parse(localStorage.getItem(FAV_KEY) || '[]') || []; }
         catch { state.favorites = []; }
+        try {
+          const rawCmp = JSON.parse(localStorage.getItem(COMPARE_KEY) || '[]');
+          state.compareList = Array.isArray(rawCmp) ? rawCmp.map(String) : [];
+        } catch { state.compareList = []; }
         try { state.rentNotes = JSON.parse(localStorage.getItem(RENT_NOTES_KEY) || '{}') || {}; }
         catch { state.rentNotes = {}; }
         try { state.hospitalLocations = JSON.parse(localStorage.getItem(HOSP_LOC_KEY) || '{}') || {}; }
@@ -1770,6 +1888,10 @@ service cloud.firestore {
       }
       function saveFavorites() {
         try { localStorage.setItem(FAV_KEY, JSON.stringify(state.favorites)); } catch {}
+        scheduleCloudBasketSync();
+      }
+      function saveCompareList() {
+        try { localStorage.setItem(COMPARE_KEY, JSON.stringify(state.compareList)); } catch {}
         scheduleCloudBasketSync();
       }
       function saveRentNotes() {
@@ -1807,6 +1929,7 @@ service cloud.firestore {
               email: currentUser.email,
               basket: state.basket,
               favorites: state.favorites,
+              compareList: state.compareList,
               rentNotes: state.rentNotes,
               hospitalLocations: state.hospitalLocations,
               pinnedFields: state.pinnedFields,
@@ -1847,6 +1970,10 @@ service cloud.firestore {
               state.favorites = data.favorites;
               try { localStorage.setItem(FAV_KEY, JSON.stringify(state.favorites)); } catch {}
             }
+            if (Array.isArray(data.compareList) && data.compareList.length > 0) {
+              state.compareList = data.compareList.map(String);
+              try { localStorage.setItem(COMPARE_KEY, JSON.stringify(state.compareList)); } catch {}
+            }
             if (Array.isArray(data.basket) && data.basket.length > 0) {
               state.basket = data.basket;
               try { localStorage.setItem(BASKET_KEY, JSON.stringify(state.basket)); } catch {}
@@ -1856,11 +1983,12 @@ service cloud.firestore {
             renderBasketTab();
             renderBasketDrawer();
             renderFavDrawer();
-            if (!(Array.isArray(data.basket) && data.basket.length > 0) && (state.basket.length > 0 || state.favorites.length > 0 || Object.keys(state.rentNotes).length > 0 || Object.keys(state.hospitalLocations).length > 0 || Object.keys(state.pinnedFields).length > 0)) {
-              await uRef.set({ email: user.email, basket: state.basket, favorites: state.favorites, rentNotes: state.rentNotes, hospitalLocations: state.hospitalLocations, pinnedFields: state.pinnedFields, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+            renderCompareTab();
+            if (!(Array.isArray(data.basket) && data.basket.length > 0) && (state.basket.length > 0 || state.favorites.length > 0 || state.compareList.length > 0 || Object.keys(state.rentNotes).length > 0 || Object.keys(state.hospitalLocations).length > 0 || Object.keys(state.pinnedFields).length > 0)) {
+              await uRef.set({ email: user.email, basket: state.basket, favorites: state.favorites, compareList: state.compareList, rentNotes: state.rentNotes, hospitalLocations: state.hospitalLocations, pinnedFields: state.pinnedFields, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
             }
           } else {
-            await uRef.set({ email: user.email, basket: state.basket, favorites: state.favorites, rentNotes: state.rentNotes, hospitalLocations: state.hospitalLocations, pinnedFields: state.pinnedFields, createdAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+            await uRef.set({ email: user.email, basket: state.basket, favorites: state.favorites, compareList: state.compareList, rentNotes: state.rentNotes, hospitalLocations: state.hospitalLocations, pinnedFields: state.pinnedFields, createdAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
           }
 
           // 2. Check shared guide in Firestore (guides/kpss_2026_3_meta)
@@ -2224,6 +2352,7 @@ service cloud.firestore {
         renderBasketTab();
         renderBasketDrawer();
         renderFavDrawer();
+        renderCompareTab();
         renderDebugTab();
         renderFirestoreStatus();
       }
@@ -2421,6 +2550,10 @@ service cloud.firestore {
         document.getElementById('badgeTabTitles').textContent = titles.size;
         document.getElementById('badgeTabNits').textContent = Object.keys(state.nits).length;
         document.getElementById('badgeTabBasket').textContent = state.basket.length;
+        const bCmp = document.getElementById('badgeTabCompare');
+        if (bCmp) bCmp.textContent = state.compareList.length;
+        const cTop = document.getElementById('cmpTopCount');
+        if (cTop) cTop.textContent = state.compareList.length;
         const topCnt = document.getElementById('drawerTopCount');
         const edgeCnt = document.getElementById('drawerEdgeCount');
         if (topCnt) topCnt.textContent = `${state.basket.length}/30`;
@@ -2440,6 +2573,7 @@ service cloud.firestore {
         const slice = list.slice(start, start + ps);
         const basketSet = new Set(state.basket.map(b => b.osymCode));
         const favSet = new Set(state.favorites.map(f => f.osymCode));
+        const cmpSet = new Set(state.compareList);
         const fQuota = list.reduce((s, r) => s + r.quota, 0);
 
         document.getElementById('tableSummaryTitle').textContent = `${list.length.toLocaleString('tr-TR')} Kadro Satırı (Toplam ${fQuota.toLocaleString('tr-TR')} Kontenjan)`;
@@ -2456,6 +2590,7 @@ service cloud.firestore {
         tbody.innerHTML = slice.map(r => {
           const inB = basketSet.has(r.osymCode);
           const inF = favSet.has(r.osymCode);
+          const inC = cmpSet.has(r.osymCode);
           const lvlBadge = r.level === 'Lisans' ? 'badge-purple' : r.level === 'Ön Lisans' ? 'badge-blue' : 'badge-warn';
           const nitsHtml = r.nits.map(c => {
             const desc = state.nits[c] || 'Kılavuz nitelik kodu';
@@ -2463,12 +2598,13 @@ service cloud.firestore {
           }).join('');
           const noteBadge = r.note ? `<div style="margin-top:4px;"><span class="badge badge-warn" style="cursor:pointer;" data-detail-id="${r.id}" title="${esc(r.note)}">📝 Açıklama Var</span></div>` : '';
 
-          const rowCls = [inB ? 'in-basket' : '', inF ? 'in-fav' : ''].filter(Boolean).join(' ');
+          const rowCls = [inB ? 'in-basket' : '', inF ? 'in-fav' : '', inC ? 'in-compare' : ''].filter(Boolean).join(' ');
           return `<tr class="${rowCls}">
-            <td data-label="Fav / Seç">
+            <td data-label="Fav / Seç / Kıy.">
               <div class="action-pair">
                 <button class="btn btn-sm btn-icon ${inF ? 'btn-fav-active' : ''}" data-fav-toggle="${esc(r.osymCode)}" title="${inF ? 'Favorilerden çıkar' : 'Favorilere ekle (düşündüklerim)'}">${inF ? '⭐' : '☆'}</button>
                 <button class="btn btn-sm btn-icon ${inB ? 'btn-tercih-active' : ''}" data-basket-toggle="${esc(r.osymCode)}" title="${inB ? 'Tercih listesinden çıkar' : 'Tercih listeme ekle'}">${inB ? '✅' : '📋'}</button>
+                <button class="btn btn-sm btn-icon ${inC ? 'btn-cmp-active' : ''}" data-cmp-toggle="${esc(r.osymCode)}" title="${inC ? 'Karşılaştırmadan çıkar' : 'Karşılaştırmaya ekle'}">⚖️</button>
               </div>
             </td>
             <td data-label="Öğrenim"><span class="badge ${lvlBadge}">${esc(r.level)}</span></td>
@@ -2679,14 +2815,60 @@ service cloud.firestore {
         </tr>`).join('') || '<tr><td colspan="5" class="muted" style="text-align:center; padding:24px;">Sonuç yok.</td></tr>';
       }
 
+      function restoreFavIfMarked(removedItem) {
+        if (!removedItem || !removedItem.fromFav) return false;
+        if (state.favorites.some(f => f.osymCode === removedItem.osymCode)) return false;
+        state.favorites.push({ osymCode: removedItem.osymCode, note: removedItem.note || '' });
+        return true;
+      }
+
+      function removeBasketAt(idx) {
+        if (idx < 0 || idx >= state.basket.length) return;
+        const [removed] = state.basket.splice(idx, 1);
+        const restored = restoreFavIfMarked(removed);
+        saveBasket();
+        if (restored) saveFavorites();
+        updateKPIs(); renderTable(); renderBasketTab(); renderBasketDrawer(); renderFavDrawer(); renderCompareTab();
+        showToast(restored ? 'Tercihten çıkarıldı → ⭐ Favorilere geri döndü' : 'Tercih listesinden çıkarıldı');
+      }
+
+      function clearBasket() {
+        if (!state.basket.length || !confirm('Tercih listeniz tamamen temizlensin mi?')) return;
+        let restoredCount = 0;
+        for (const item of state.basket) {
+          if (restoreFavIfMarked(item)) restoredCount++;
+        }
+        state.basket = [];
+        saveBasket();
+        if (restoredCount > 0) saveFavorites();
+        updateKPIs(); renderTable(); renderBasketTab(); renderBasketDrawer(); renderFavDrawer(); renderCompareTab();
+        showToast(restoredCount > 0 ? `Tercih listesi boşaltıldı (${restoredCount} kurum ⭐ Favorilere geri döndü)` : 'Tercih listesi boşaltıldı');
+      }
+
       function toggleBasket(osymCode) {
         const idx = state.basket.findIndex(b => b.osymCode === osymCode);
-        if (idx >= 0) { state.basket.splice(idx, 1); showToast('Tercih listesinden çıkarıldı'); }
-        else {
-          showToast(state.basket.length >= 30 ? 'Uyarı: Maksimum 30 tercih sınırı aşıldı!' : 'Tercih listene eklendi 📋');
-          state.basket.push({ osymCode, note: '' });
+        if (idx >= 0) {
+          removeBasketAt(idx);
+          return;
         }
-        saveBasket(); updateKPIs(); renderTable(); renderBasketTab(); renderBasketDrawer(); renderFavDrawer();
+        const favIdx = state.favorites.findIndex(f => f.osymCode === osymCode);
+        let note = '';
+        let fromFav = false;
+        if (favIdx >= 0) {
+          const [favItem] = state.favorites.splice(favIdx, 1);
+          note = favItem.note || '';
+          fromFav = true;
+          saveFavorites();
+        }
+        state.basket.push(fromFav ? { osymCode, note, fromFav: true } : { osymCode, note: '' });
+        if (state.basket.length > 30) {
+          showToast('Uyarı: Maksimum 30 tercih sınırı aşıldı!');
+        } else if (fromFav) {
+          showToast('⭐ Favorilerden Tercih Listene taşındı 📋');
+        } else {
+          showToast('Tercih listene eklendi 📋');
+        }
+        saveBasket(); updateKPIs(); renderTable(); renderBasketTab(); renderBasketDrawer(); renderFavDrawer(); renderCompareTab();
       }
 
       function toggleFavorite(osymCode) {
@@ -2698,7 +2880,27 @@ service cloud.firestore {
           state.favorites.push({ osymCode, note: '' });
           showToast('Favorilere eklendi ⭐');
         }
-        saveFavorites(); updateKPIs(); renderTable(); renderFavDrawer();
+        saveFavorites(); updateKPIs(); renderTable(); renderFavDrawer(); renderCompareTab();
+      }
+
+      function toggleCompare(osymCode) {
+        const idx = state.compareList.indexOf(osymCode);
+        if (idx >= 0) {
+          state.compareList.splice(idx, 1);
+          showToast('Karşılaştırmadan çıkarıldı');
+        } else {
+          state.compareList.push(osymCode);
+          showToast(`Karşılaştırmaya eklendi ⚖️ (${state.compareList.length} kurum)`);
+        }
+        saveCompareList(); updateKPIs(); renderTable(); renderFavDrawer(); renderBasketDrawer(); renderCompareTab();
+      }
+
+      function moveCompareItem(fromIdx, toIdx) {
+        if (fromIdx === toIdx || toIdx < 0 || toIdx >= state.compareList.length) return;
+        const [moved] = state.compareList.splice(fromIdx, 1);
+        state.compareList.splice(toIdx, 0, moved);
+        saveCompareList();
+        renderCompareTab();
       }
 
       function setDrawerOpen(open) {
@@ -2737,6 +2939,7 @@ service cloud.firestore {
 
         const rowMap = new Map(state.rows.map(r => [r.osymCode, r]));
         const basketSet = new Set(state.basket.map(b => b.osymCode));
+        const cmpSet = new Set(state.compareList);
         let totalQ = 0;
         for (const item of state.favorites) {
           const r = rowMap.get(item.osymCode);
@@ -2767,6 +2970,7 @@ service cloud.firestore {
             </div>`;
           }
           const inB = basketSet.has(r.osymCode);
+          const inC = cmpSet.has(r.osymCode);
           const rent = estimateRentForInstitution(r.hospital, r.city);
           return `<div class="drawer-item" draggable="true" data-fav-idx="${idx}">
             <div class="drawer-item-top">
@@ -2787,7 +2991,8 @@ service cloud.firestore {
             </div>
             <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
               <input class="input" style="padding:4px 8px; font-size:11.5px; flex:1; min-width:110px;" data-fav-note="${idx}" value="${esc(item.note)}" placeholder="Neden düşünüyorum..." />
-              <button class="btn btn-sm ${inB ? 'btn-tercih-active' : 'btn-accent'}" style="padding:4px 8px;" data-basket-toggle="${esc(r.osymCode)}" title="${inB ? 'Tercih listesinden çıkar' : 'Tercih listeme aktar'}">${inB ? '✅ Tercihte' : '📋 Tercihe Ekle'}</button>
+              <button class="btn btn-sm ${inB ? 'btn-tercih-active' : 'btn-accent'}" style="padding:4px 8px;" data-basket-toggle="${esc(r.osymCode)}" title="${inB ? 'Tercih listesinden çıkar' : 'Tercih listeme aktar (Favoriden çıkar)'}">${inB ? '✅ Tercihte' : '📋 Tercihe Aktar'}</button>
+              <button class="btn btn-sm btn-icon ${inC ? 'btn-cmp-active' : ''}" style="padding:4px 7px;" data-cmp-toggle="${esc(r.osymCode)}" title="${inC ? 'Karşılaştırmadan çıkar' : 'Karşılaştırmaya ekle'}">⚖️</button>
               <button class="btn btn-sm" style="padding:4px 8px;" data-detail-id="${r.id}">Detay</button>
             </div>
           </div>`;
@@ -2801,6 +3006,7 @@ service cloud.firestore {
         if (!body) return;
 
         const rowMap = new Map(state.rows.map(r => [r.osymCode, r]));
+        const cmpSet = new Set(state.compareList);
         let totalQ = 0;
         const levels = new Set();
         for (const item of state.basket) {
@@ -2838,6 +3044,7 @@ service cloud.firestore {
             </div>`;
           }
           const rent = estimateRentForInstitution(r.hospital, r.city);
+          const inC = cmpSet.has(r.osymCode);
           return `<div class="drawer-item" draggable="true" data-d-idx="${idx}">
             <div class="drawer-item-top">
               <div style="display:flex; align-items:center; gap:6px;">
@@ -2857,6 +3064,7 @@ service cloud.firestore {
             </div>
             <div style="display:flex; gap:6px; align-items:center;">
               <input class="input" style="padding:4px 8px; font-size:11.5px; flex:1;" data-drawer-note="${idx}" value="${esc(item.note)}" placeholder="Kişisel not ekle..." />
+              <button class="btn btn-sm btn-icon ${inC ? 'btn-cmp-active' : ''}" style="padding:4px 7px;" data-cmp-toggle="${esc(r.osymCode)}" title="${inC ? 'Karşılaştırmadan çıkar' : 'Karşılaştırmaya ekle'}">⚖️</button>
               <button class="btn btn-sm" style="padding:4px 8px;" data-detail-id="${r.id}">Detay</button>
             </div>
           </div>`;
@@ -2905,6 +3113,176 @@ service cloud.firestore {
         if (state.basket.length > 30) warns.push(`⚠️ ${state.basket.length} tercih var (ÖSYM limiti 30)!`);
         if (levels.size > 1) warns.push(`⚠️ Farklı öğrenim düzeyleri karışık!`);
         warnEl.innerHTML = warns.length ? `<span style="color:var(--warn); font-weight:700;">${warns.join(' • ')}</span>` : 'Listeniz ÖSYM kurallarına uygun (maks. 30 tercih).';
+      }
+
+      function renderCompareTab() {
+        const body = document.getElementById('compareBody');
+        const subEl = document.getElementById('compareSubText');
+        if (!body) return;
+
+        const rowMap = new Map(state.rows.map(r => [r.osymCode, r]));
+        const items = state.compareList.map((code, idx) => ({ code, idx, r: rowMap.get(code) })).filter(x => x.r);
+
+        if (subEl) {
+          subEl.textContent = items.length
+            ? `${items.length} kadro / hastane yan yana karşılaştırılıyor • En yüksek kontenjan ve en ekonomik kira otomatik vurgulanır.`
+            : 'Tablodan, Favorilerden veya Tercihlerden ⚖️ butonuna basarak hastaneleri yan yana kıyaslayabilirsin.';
+        }
+
+        if (!items.length) {
+          body.innerHTML = `<div class="muted" style="text-align:center; padding:36px 16px; font-size:13.5px; line-height:1.7;">
+            Henüz karşılaştırma listende kurum yok.<br>
+            Ana tablodaki veya yan panellerdeki <strong>⚖️</strong> butonuna basabilir ya da yukarıdaki <strong>⭐ Favorilerden Ekle</strong> / <strong>📋 Tercihlerden Ekle</strong> butonlarıyla hızlıca doldurabilirsin.
+          </div>`;
+          return;
+        }
+
+        const basketMap = new Map(state.basket.map(b => [b.osymCode, b]));
+        const favMap = new Map(state.favorites.map(f => [f.osymCode, f]));
+        const enriched = items.map(x => {
+          const rent = estimateRentForInstitution(x.r.hospital, x.r.city);
+          return { ...x, rent };
+        });
+
+        const maxQuota = Math.max(...enriched.map(x => x.r.quota || 0));
+        const positiveRents = enriched.map(x => x.rent.avg).filter(v => v && v > 0);
+        const minRent = positiveRents.length ? Math.min(...positiveRents) : 0;
+        const multi = enriched.length >= 2;
+
+        const banner = enriched.length === 1
+          ? `<div style="margin-bottom:10px; padding:9px 12px; border-radius:8px; background:var(--primary-soft); border:1px solid rgba(2,132,199,0.28); font-size:12.5px;">💡 Kıyaslama yapmak için tablodan veya panellerden en az <strong>1 kurum daha</strong> (⚖️) ekleyebilirsin.</div>`
+          : '';
+
+        const headerCols = enriched.map((x, i) => {
+          const { r, idx } = x;
+          const inB = basketMap.has(r.osymCode);
+          const inF = favMap.has(r.osymCode);
+          const lvlBadge = r.level === 'Lisans' ? 'badge-purple' : r.level === 'Ön Lisans' ? 'badge-blue' : 'badge-warn';
+          return `<th>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; margin-bottom:6px;">
+              <span class="badge badge-blue">#${i + 1}</span>
+              <div style="display:flex; gap:3px;">
+                <button class="btn btn-sm" style="padding:2px 6px;" data-cmp-move="${idx}" data-dir="-1" ${i === 0 ? 'disabled' : ''} title="Sola al">◀</button>
+                <button class="btn btn-sm" style="padding:2px 6px;" data-cmp-move="${idx}" data-dir="1" ${i === enriched.length - 1 ? 'disabled' : ''} title="Sağa al">▶</button>
+                <button class="btn btn-sm btn-danger" style="padding:2px 6px;" data-cmp-remove="${esc(r.osymCode)}" title="Karşılaştırmadan çıkar">✕</button>
+              </div>
+            </div>
+            <div style="font-weight:800; font-size:13px; line-height:1.35; margin-bottom:6px;">${esc(r.hospital)}</div>
+            <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:7px;">
+              <span class="badge ${lvlBadge}">${esc(r.level)}</span>
+              <span class="badge badge-gray">${esc(r.city)}</span>
+            </div>
+            <div style="display:flex; gap:4px; flex-wrap:wrap;">
+              <button class="btn btn-sm btn-icon ${inF ? 'btn-fav-active' : ''}" data-fav-toggle="${esc(r.osymCode)}" title="${inF ? 'Favorilerden çıkar' : 'Favorilere ekle'}">${inF ? '⭐' : '☆'}</button>
+              <button class="btn btn-sm ${inB ? 'btn-tercih-active' : 'btn-accent'}" style="padding:4px 8px;" data-basket-toggle="${esc(r.osymCode)}">${inB ? '✅ Tercihte' : '📋 Tercihe Ekle'}</button>
+              <button class="btn btn-sm" style="padding:4px 8px;" data-detail-id="${r.id}">Detay</button>
+            </div>
+          </th>`;
+        }).join('');
+
+        const makeRow = (label, cellsHtml) => `<tr><td class="cmp-label-col">${label}</td>${cellsHtml}</tr>`;
+
+        const codeCells = enriched.map(({ r }) => `<td>
+          <span class="code-chip" data-copy="${esc(r.osymCode)}" title="Kopyala">${esc(r.osymCode)}</span>
+          <div class="muted" style="font-size:11.5px; margin-top:4px;">SB Kodu: <strong class="mono">${esc(r.sbCode || '—')}</strong></div>
+        </td>`).join('');
+
+        const typeCells = enriched.map(({ r }) => `<td>
+          <div><span class="badge badge-gray">${esc(r.hospitalType)}</span></div>
+          <div class="muted" style="font-size:11.5px; margin-top:4px;">Teşkilat: <strong>${esc(r.teskilat)}</strong></div>
+        </td>`).join('');
+
+        const titleCells = enriched.map(({ r }) => `<td><strong>${esc(r.title)}</strong></td>`).join('');
+
+        const quotaCells = enriched.map(({ r }) => {
+          const isBest = multi && r.quota === maxQuota && maxQuota > 0;
+          return `<td class="${isBest ? 'cmp-best' : ''}">
+            <span class="kontenjan-box">${r.quota} Kişi</span>
+            ${isBest ? '<span class="cmp-best-tag">🏆 En Yüksek</span>' : ''}
+          </td>`;
+        }).join('');
+
+        const locCells = enriched.map(({ r, rent }) => `<td>
+          <div><strong>${esc(r.city)}</strong> • ${esc(rent.ilce || 'İlçe belirtilmemiş')}</div>
+          <div class="muted" style="font-size:11px; margin:3px 0 6px;">${esc(rent.zoneLabel)}</div>
+          <a class="btn btn-sm" style="padding:3px 8px;" href="${esc('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.hospital + ' ' + r.city))}" target="_blank" rel="noopener">📍 Harita</a>
+        </td>`).join('');
+
+        const rentAvgCells = enriched.map(({ rent }) => {
+          const isBest = multi && minRent > 0 && rent.avg === minRent;
+          return `<td class="${isBest ? 'cmp-best' : ''}">
+            <div style="font-weight:800; font-size:15px; color:var(--primary);">
+              ${rent.avg ? '~' + fmtTL(rent.avg) : 'Veri yok'}
+              ${isBest ? '<span class="cmp-best-tag">💰 En Ekonomik</span>' : ''}
+            </div>
+            <div class="muted" style="font-size:11px; margin-top:3px;">
+              ${rent.m2 ? `${rent.m2} TL/m² • ` : ''}İl medyanı: ${rent.cityAvg ? fmtTL(rent.cityAvg) : '—'}
+            </div>
+          </td>`;
+        }).join('');
+
+        const rentDetailCells = enriched.map(({ r, rent }) => {
+          const rNote = state.rentNotes[r.hospital];
+          return `<td>
+            <div style="font-weight:700; color:var(--accent); font-size:12.5px;">${rent.min && rent.max ? `${fmtTL(rent.min)} – ${fmtTL(rent.max)}` : 'İlçe aralığı yok'}</div>
+            <div style="font-size:11.5px; line-height:1.5; margin-top:4px;">
+              <strong>1+1:</strong> ${rent.r11Val ? fmtTL(rent.r11Val) : (rent.cityR11 ? fmtTL(rent.cityR11) + ' (il)' : '—')}<br>
+              <strong>2+1:</strong> ${rent.r21Val ? fmtTL(rent.r21Val) : (rent.cityR21 ? fmtTL(rent.cityR21) + ' (il)' : '—')}<br>
+              <strong>3+1:</strong> ${rent.r31Val ? fmtTL(rent.r31Val) : (rent.cityR31 ? fmtTL(rent.cityR31) + ' (il)' : '—')}
+            </div>
+            ${rNote ? `<div style="margin-top:5px; padding:4px 7px; border-radius:6px; background:var(--warn-soft); font-size:11.5px;">📝 ${esc(rNote)}</div>` : ''}
+          </td>`;
+        }).join('');
+
+        const linkCells = enriched.map(({ rent }) => `<td>
+          <div style="display:flex; gap:4px; flex-wrap:wrap;">
+            <a class="btn btn-sm" style="padding:3px 7px;" href="${esc(rent.links.sahibindenUrl)}" target="_blank" rel="noopener">🟡 Sahibinden</a>
+            <a class="btn btn-sm" style="padding:3px 7px;" href="${esc(rent.links.hepsiUrl)}" target="_blank" rel="noopener">🔴 Hepsiemlak</a>
+            <a class="btn btn-sm" style="padding:3px 7px;" href="${esc(rent.links.jetUrl)}" target="_blank" rel="noopener">🟢 Emlakjet</a>
+          </div>
+          <div class="muted" style="font-size:11px; margin-top:4px;">1+1 &amp; Eşyalı hazır filtre (${esc(rent.ilce || 'İl')})</div>
+        </td>`).join('');
+
+        const nitCells = enriched.map(({ r }) => `<td>
+          <div>${r.nits.length ? r.nits.map(c => `<span class="${isSpecialNit(c) ? 'nit-pill special' : 'nit-pill'}" data-nit-click="${esc(c)}" title="${esc(c + ': ' + (state.nits[c] || ''))}">${esc(c)}</span>`).join('') : '<span class="muted">—</span>'}</div>
+          ${r.note ? `<div style="margin-top:6px; padding:5px 7px; border-radius:6px; background:var(--warn-soft); font-size:11.5px;">📝 ${esc(r.note)}</div>` : ''}
+        </td>`).join('');
+
+        const myNoteCells = enriched.map(({ r }) => {
+          const bItem = basketMap.get(r.osymCode);
+          const fItem = favMap.get(r.osymCode);
+          const note = (bItem && bItem.note) || (fItem && fItem.note) || '';
+          const src = bItem ? '📋 Tercihte' : (fItem ? '⭐ Favoride' : 'Tabloda');
+          return `<td>
+            <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:3px;">Durum: <strong>${src}</strong></div>
+            <div style="font-size:12px;">${note ? esc(note) : '<span class="muted">Not girilmedi</span>'}</div>
+          </td>`;
+        }).join('');
+
+        body.innerHTML = `
+          ${banner}
+          <div class="compare-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th class="cmp-label-col">Karşılaştırma Kriteri</th>
+                  ${headerCols}
+                </tr>
+              </thead>
+              <tbody>
+                ${makeRow('ÖSYM & SB Kodu', codeCells)}
+                ${makeRow('Kurum Türü / Teşkilat', typeCells)}
+                ${makeRow('Kadro Ünvanı', titleCells)}
+                ${makeRow('Kontenjan', quotaCells)}
+                ${makeRow('Şehir & İlçe', locCells)}
+                ${makeRow('2026 Gerçek Kira Ort.', rentAvgCells)}
+                ${makeRow('Kira Aralığı & 1+1/2+1', rentDetailCells)}
+                ${makeRow('1+1 Eşyalı İlanlar', linkCells)}
+                ${makeRow('Nitelik & Özel Şart', nitCells)}
+                ${makeRow('Durum & Kişisel Not', myNoteCells)}
+              </tbody>
+            </table>
+          </div>`;
       }
 
       function renderDebugTab() {
@@ -2982,6 +3360,7 @@ service cloud.firestore {
           state.hospitalLocations[r.hospital] = { ilce: ilceVal, source: 'Kullanıcı Seçimi' };
           saveHospitalLocations();
           renderModalRentSection(r, { ilce: ilceVal, source: 'Kullanıcı Seçimi' });
+          renderCompareTab();
         };
 
         document.getElementById('btnSaveRentNote').onclick = () => {
@@ -2989,6 +3368,7 @@ service cloud.firestore {
           if (val) state.rentNotes[r.hospital] = val;
           else delete state.rentNotes[r.hospital];
           saveRentNotes();
+          renderCompareTab();
           showToast(val ? 'Kira notun kaydedildi!' : 'Kira notu silindi.');
         };
       }
@@ -2998,6 +3378,7 @@ service cloud.firestore {
         if (!r) return;
         const inB = state.basket.some(b => b.osymCode === r.osymCode);
         const inF = state.favorites.some(f => f.osymCode === r.osymCode);
+        const inC = state.compareList.includes(r.osymCode);
         document.getElementById('modalLevelBadge').textContent = r.level;
         document.getElementById('modalHospital').textContent = r.hospital;
         document.getElementById('modalTitle').textContent = r.title;
@@ -3018,6 +3399,12 @@ service cloud.firestore {
           : '<div class="muted">Nitelik kodu bulunamadı.</div>';
         document.getElementById('modalMapsLink').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.hospital + ' ' + r.city);
         document.getElementById('modalCopyCode').onclick = () => copyText(r.osymCode);
+        const btnC = document.getElementById('modalToggleCompare');
+        if (btnC) {
+          btnC.textContent = inC ? '⚖️ Karşılaştırmadan Çıkar' : '⚖️ Karşılaştırmaya Ekle';
+          btnC.className = 'btn btn-sm ' + (inC ? 'btn-cmp-active' : '');
+          btnC.onclick = () => { toggleCompare(r.osymCode); openDetailModal(rowId); };
+        }
         const btnF = document.getElementById('modalToggleFav');
         btnF.textContent = inF ? '⭐ Favoriden Çıkar' : '☆ Favorilere Ekle';
         btnF.className = 'btn btn-sm ' + (inF ? 'btn-fav-active' : '');
@@ -3045,6 +3432,420 @@ service cloud.firestore {
       function downloadBlob(blob, fileName) {
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName; a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      }
+
+      function canvasRoundRect(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      }
+
+      function wrapCanvasLines(ctx, text, maxW) {
+        const raw = String(text ?? '').trim();
+        if (!raw) return [];
+        const words = raw.split(/\s+/);
+        const lines = [];
+        let cur = '';
+        for (const word of words) {
+          const test = cur ? cur + ' ' + word : word;
+          if (ctx.measureText(test).width <= maxW) {
+            cur = test;
+          } else {
+            if (cur) lines.push(cur);
+            if (ctx.measureText(word).width <= maxW) {
+              cur = word;
+            } else {
+              let chunk = '';
+              for (const ch of word) {
+                if (ctx.measureText(chunk + ch).width > maxW && chunk) {
+                  lines.push(chunk);
+                  chunk = ch;
+                } else {
+                  chunk += ch;
+                }
+              }
+              cur = chunk;
+            }
+          }
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      }
+
+      function exportBasketPng() {
+        if (!state.basket.length) {
+          showToast('Tercih listeniz boş! Önce kadro ekleyin.');
+          return;
+        }
+        const rowMap = new Map(state.rows.map(r => [r.osymCode, r]));
+        const items = state.basket.map((b, idx) => {
+          const r = rowMap.get(b.osymCode);
+          if (!r) {
+            return {
+              rank: idx + 1,
+              osymCode: b.osymCode,
+              city: '—',
+              hospital: 'Yüklü tabloda bulunamadı (' + b.osymCode + ')',
+              hospitalType: '—',
+              title: '—',
+              level: '—',
+              quota: 0,
+              nitsText: '',
+              rentText: '',
+              note: b.note || ''
+            };
+          }
+          const rent = estimateRentForInstitution(r.hospital, r.city);
+          return {
+            rank: idx + 1,
+            osymCode: r.osymCode,
+            city: r.city,
+            hospital: r.hospital,
+            hospitalType: r.hospitalType,
+            title: r.title,
+            level: r.level,
+            quota: r.quota,
+            nitsText: r.nits.length ? 'Nitelik: ' + r.nits.join(', ') : '',
+            rentText: rent && rent.avg ? `🏠 ~${fmtTL(rent.avg)}${rent.ilce ? ' (' + rent.ilce + ')' : ''}` : '',
+            note: b.note || ''
+          };
+        });
+
+        const totalQuota = items.reduce((s, x) => s + (x.quota || 0), 0);
+        const uniqueCities = new Set(items.map(x => x.city).filter(c => c && c !== '—')).size;
+
+        const W = 1360;
+        const padX = 36;
+        const contentW = W - padX * 2;
+        const measureCanvas = document.createElement('canvas');
+        const mCtx = measureCanvas.getContext('2d');
+
+        // Column layout inside card
+        const colRankX = padX + 16;
+        const colCodeX = padX + 86;
+        const colHospX = padX + 224;
+        const colHospW = 390;
+        const colTitleX = padX + 634;
+        const colTitleW = 330;
+        const colQuotaX = padX + 982;
+        const colNoteX = padX + 1066;
+        const colNoteW = contentW - (colNoteX - padX) - 18;
+
+        const fontSans = '"Segoe UI", Inter, system-ui, -apple-system, sans-serif';
+        const fontMono = 'Consolas, "SF Mono", ui-monospace, monospace';
+
+        const measuredRows = items.map(it => {
+          mCtx.font = `700 14px ${fontSans}`;
+          const hospLines = wrapCanvasLines(mCtx, it.hospital, colHospW);
+          mCtx.font = `700 13.5px ${fontSans}`;
+          const titleLines = wrapCanvasLines(mCtx, it.title, colTitleW);
+          mCtx.font = `500 12px ${fontSans}`;
+          const nitLines = it.nitsText ? wrapCanvasLines(mCtx, it.nitsText, colTitleW) : [];
+          const noteLines = it.note ? wrapCanvasLines(mCtx, '📝 ' + it.note, colNoteW) : [];
+
+          const hospBlockH = hospLines.length * 19 + 26;
+          const titleBlockH = titleLines.length * 18 + 20 + (nitLines.length ? nitLines.length * 16 + 4 : 0);
+          const noteBlockH = (it.rentText ? 20 : 0) + (noteLines.length ? noteLines.length * 17 + 4 : 0);
+          const rowH = Math.max(66, Math.max(hospBlockH, titleBlockH, noteBlockH) + 22);
+          return { ...it, hospLines, titleLines, nitLines, noteLines, rowH };
+        });
+
+        const topMargin = 32;
+        const heroH = 122;
+        const heroGap = 20;
+        const tableHeaderH = 44;
+        const rowsTotalH = measuredRows.reduce((s, r) => s + r.rowH, 0);
+        const footerH = 62;
+        const H = topMargin + heroH + heroGap + tableHeaderH + rowsTotalH + footerH + 22;
+
+        const scale = 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = W * scale;
+        canvas.height = H * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+
+        // Background + ambient gradients
+        ctx.fillStyle = '#070e1c';
+        ctx.fillRect(0, 0, W, H);
+
+        const g1 = ctx.createRadialGradient(140, 60, 20, 140, 60, 560);
+        g1.addColorStop(0, 'rgba(14, 165, 233, 0.22)');
+        g1.addColorStop(1, 'rgba(14, 165, 233, 0)');
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, W, H);
+
+        const g2 = ctx.createRadialGradient(W - 140, H - 80, 20, W - 140, H - 80, 520);
+        g2.addColorStop(0, 'rgba(20, 184, 166, 0.16)');
+        g2.addColorStop(1, 'rgba(20, 184, 166, 0)');
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, 0, W, H);
+
+        // Top Header Card
+        canvasRoundRect(ctx, padX, topMargin, contentW, heroH, 16);
+        const heroGrad = ctx.createLinearGradient(padX, topMargin, padX + contentW, topMargin + heroH);
+        heroGrad.addColorStop(0, '#0f1b33');
+        heroGrad.addColorStop(1, '#11223d');
+        ctx.fillStyle = heroGrad;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Top accent stripe inside hero card
+        ctx.save();
+        canvasRoundRect(ctx, padX, topMargin, contentW, heroH, 16);
+        ctx.clip();
+        const barGrad = ctx.createLinearGradient(padX, topMargin, padX + contentW, topMargin);
+        barGrad.addColorStop(0, '#0ea5e9');
+        barGrad.addColorStop(0.55, '#14b8a6');
+        barGrad.addColorStop(1, '#6366f1');
+        ctx.fillStyle = barGrad;
+        ctx.fillRect(padX, topMargin, contentW, 4);
+        ctx.restore();
+
+        // Brand emblem "SB"
+        const logoX = padX + 24, logoY = topMargin + 29, logoSize = 64;
+        canvasRoundRect(ctx, logoX, logoY, logoSize, logoSize, 15);
+        const logoGrad = ctx.createLinearGradient(logoX, logoY, logoX + logoSize, logoY + logoSize);
+        logoGrad.addColorStop(0, '#0284c7');
+        logoGrad.addColorStop(1, '#0d9488');
+        ctx.fillStyle = logoGrad;
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 25px ${fontSans}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('SB', logoX + logoSize / 2, logoY + logoSize / 2 + 1);
+
+        // Hero Titles
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = `800 12px ${fontSans}`;
+        ctx.fillText('SAĞLIK BAKANLIĞI KPSS 2026/3 • KİŞİSEL TERCİH RAPORU', logoX + 82, topMargin + 41);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = `900 27px ${fontSans}`;
+        ctx.fillText('Tercih Listem', logoX + 82, topMargin + 73);
+
+        const nowStr = new Date().toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = `500 13px ${fontSans}`;
+        ctx.fillText(`Oluşturulma: ${nowStr}  •  ÖSYM Maks. 30 Tercih Sıralaması`, logoX + 82, topMargin + 96);
+
+        // Hero KPI Pills on right
+        const kpis = [
+          { lbl: 'TERCİH SAYISI', val: `${items.length} / 30`, col: '#38bdf8' },
+          { lbl: 'TOPLAM KONTENJAN', val: totalQuota.toLocaleString('tr-TR'), col: '#2dd4bf' },
+          { lbl: 'FARKLI ŞEHİR', val: `${uniqueCities} İl`, col: '#a78bfa' }
+        ];
+        const pillW = 148, pillH = 68, pillGap = 12;
+        let kx = padX + contentW - 22 - (kpis.length * pillW + (kpis.length - 1) * pillGap);
+        const ky = topMargin + 27;
+        for (const k of kpis) {
+          canvasRoundRect(ctx, kx, ky, pillW, pillH, 12);
+          ctx.fillStyle = 'rgba(8, 15, 29, 0.72)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = `700 10.5px ${fontSans}`;
+          ctx.fillText(k.lbl, kx + 14, ky + 23);
+
+          ctx.fillStyle = k.col;
+          ctx.font = `900 22px ${fontSans}`;
+          ctx.fillText(k.val, kx + 14, ky + 51);
+          kx += pillW + pillGap;
+        }
+
+        // Table Container Card
+        const tableY = topMargin + heroH + heroGap;
+        const tableH = tableHeaderH + rowsTotalH;
+        canvasRoundRect(ctx, padX, tableY, contentW, tableH, 14);
+        ctx.fillStyle = '#0d172a';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Table Header Bar
+        ctx.save();
+        canvasRoundRect(ctx, padX, tableY, contentW, tableH, 14);
+        ctx.clip();
+        ctx.fillStyle = '#13213c';
+        ctx.fillRect(padX, tableY, contentW, tableHeaderH);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = `800 11.5px ${fontSans}`;
+        const thY = tableY + 27;
+        ctx.fillText('SIRA', colRankX, thY);
+        ctx.fillText('ÖSYM KODU', colCodeX, thY);
+        ctx.fillText('İL & KURUM / HASTANE ADI', colHospX, thY);
+        ctx.fillText('KADRO ÜNVANI & NİTELİK', colTitleX, thY);
+        ctx.fillText('KONT.', colQuotaX, thY);
+        ctx.fillText('KİRA & KİŞİSEL NOT', colNoteX, thY);
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+        ctx.beginPath();
+        ctx.moveTo(padX, tableY + tableHeaderH);
+        ctx.lineTo(padX + contentW, tableY + tableHeaderH);
+        ctx.stroke();
+
+        // Rows
+        let curY = tableY + tableHeaderH;
+        measuredRows.forEach((row, i) => {
+          if (i % 2 === 1) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.024)';
+            ctx.fillRect(padX, curY, contentW, row.rowH);
+          }
+
+          const topTextY = curY + 25;
+
+          // Rank Pill
+          const isTop3 = row.rank <= 3;
+          canvasRoundRect(ctx, colRankX, curY + 12, 48, 28, 8);
+          ctx.fillStyle = isTop3 ? 'rgba(245, 158, 11, 0.18)' : 'rgba(56, 189, 248, 0.15)';
+          ctx.fill();
+          ctx.strokeStyle = isTop3 ? 'rgba(245, 158, 11, 0.55)' : 'rgba(56, 189, 248, 0.4)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.fillStyle = isTop3 ? '#fbbf24' : '#38bdf8';
+          ctx.font = `900 13px ${fontSans}`;
+          ctx.textAlign = 'center';
+          ctx.fillText(`#${row.rank}`, colRankX + 24, curY + 31);
+          ctx.textAlign = 'left';
+
+          // OSYM Code Chip
+          canvasRoundRect(ctx, colCodeX, curY + 12, 114, 28, 7);
+          ctx.fillStyle = '#182844';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+          ctx.stroke();
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = `700 13px ${fontMono}`;
+          ctx.fillText(row.osymCode, colCodeX + 12, curY + 31);
+
+          // City + Hospital
+          let hy = topTextY;
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = `700 14px ${fontSans}`;
+          for (const line of row.hospLines) {
+            ctx.fillText(line, colHospX, hy);
+            hy += 19;
+          }
+          // City & Type badge line
+          const cityText = `${row.city} • ${row.hospitalType}`;
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = `700 11.5px ${fontSans}`;
+          ctx.fillText(cityText, colHospX, hy + 2);
+
+          // Title + Level & Nits
+          let ty = topTextY;
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = `700 13.5px ${fontSans}`;
+          for (const line of row.titleLines) {
+            ctx.fillText(line, colTitleX, ty);
+            ty += 18;
+          }
+          ctx.fillStyle = '#a78bfa';
+          ctx.font = `700 11.5px ${fontSans}`;
+          ctx.fillText(row.level, colTitleX, ty + 1);
+          ty += 17;
+          if (row.nitLines.length) {
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = `500 11.5px ${fontSans}`;
+            for (const nl of row.nitLines) {
+              ctx.fillText(nl, colTitleX, ty + 2);
+              ty += 16;
+            }
+          }
+
+          // Quota Pill
+          canvasRoundRect(ctx, colQuotaX, curY + 12, 58, 28, 8);
+          ctx.fillStyle = 'rgba(20, 184, 166, 0.16)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(45, 212, 191, 0.42)';
+          ctx.stroke();
+          ctx.fillStyle = '#2dd4bf';
+          ctx.font = `900 14px ${fontSans}`;
+          ctx.textAlign = 'center';
+          ctx.fillText(String(row.quota || 0), colQuotaX + 29, curY + 31);
+          ctx.textAlign = 'left';
+
+          // Rent & Personal Note
+          let ny = topTextY;
+          if (row.rentText) {
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = `600 12px ${fontSans}`;
+            ctx.fillText(row.rentText, colNoteX, ny);
+            ny += 19;
+          }
+          if (row.noteLines.length) {
+            ctx.fillStyle = '#fcd34d';
+            ctx.font = `500 12px ${fontSans}`;
+            for (const noteL of row.noteLines) {
+              ctx.fillText(noteL, colNoteX, ny);
+              ny += 17;
+            }
+          } else if (!row.rentText) {
+            ctx.fillStyle = '#64748b';
+            ctx.font = `500 12px ${fontSans}`;
+            ctx.fillText('—', colNoteX, ny);
+          }
+
+          curY += row.rowH;
+          if (i < measuredRows.length - 1) {
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+            ctx.beginPath();
+            ctx.moveTo(padX, curY);
+            ctx.lineTo(padX + contentW, curY);
+            ctx.stroke();
+          }
+        });
+        ctx.restore();
+
+        // Bottom Footer + Corner Promo Badge ("Tercih Robotu" & "Al&Ni Studios")
+        const fy = tableY + tableH + 34;
+        ctx.fillStyle = '#64748b';
+        ctx.font = `500 12px ${fontSans}`;
+        ctx.fillText('SB KPSS 2026/3 Kılavuz Verileri • Kişisel tercih sıralaması çıktısıdır.', padX, fy);
+
+        const promoText = '🤖 SB 2026/3 Tercih Robotu  •  Al&Ni Studios';
+        ctx.font = `700 12px ${fontSans}`;
+        const promoTextW = ctx.measureText(promoText).width;
+        const badgeW = promoTextW + 28;
+        const badgeH = 30;
+        const badgeX = padX + contentW - badgeW;
+        const badgeY = fy - 20;
+
+        canvasRoundRect(ctx, badgeX, badgeY, badgeW, badgeH, 999);
+        const badgeGrad = ctx.createLinearGradient(badgeX, badgeY, badgeX + badgeW, badgeY + badgeH);
+        badgeGrad.addColorStop(0, 'rgba(14, 165, 233, 0.18)');
+        badgeGrad.addColorStop(1, 'rgba(20, 184, 166, 0.18)');
+        ctx.fillStyle = badgeGrad;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText(promoText, badgeX + 14, fy - 1);
+
+        canvas.toBlob((blob) => {
+          if (!blob) {
+            showToast('PNG oluşturulurken hata oluştu!');
+            return;
+          }
+          downloadBlob(blob, 'tercih_listem_2026_3.png');
+          showToast('Tercih listesi PNG görseli indirildi! 🖼️');
+        }, 'image/png');
       }
       function copyText(txt) {
         if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => showToast(`Kopyalandı: ${txt}`)).catch(() => fallbackCopy(txt));
@@ -3102,6 +3903,45 @@ service cloud.firestore {
         document.getElementById('btnToggleFavDrawer').onclick = () => setFavDrawerOpen(!document.body.classList.contains('fav-drawer-open'));
         document.getElementById('btnEdgeFavDrawer').onclick = () => setFavDrawerOpen(true);
         document.getElementById('btnCloseFavDrawer').onclick = () => setFavDrawerOpen(false);
+        document.getElementById('btnToggleCompare').onclick = () => {
+          switchTab('tab-compare');
+          renderCompareTab();
+          window.scrollTo({ top: 140, behavior: 'smooth' });
+        };
+        document.getElementById('btnCmpAddFavs').onclick = () => {
+          let added = 0;
+          for (const f of state.favorites) {
+            if (!state.compareList.includes(f.osymCode)) { state.compareList.push(f.osymCode); added++; }
+          }
+          if (!state.favorites.length) return showToast('Favoriler listeniz boş!');
+          saveCompareList(); updateKPIs(); renderTable(); renderFavDrawer(); renderBasketDrawer(); renderCompareTab();
+          showToast(added ? `${added} favori karşılaştırmaya eklendi ⚖️` : 'Tüm favoriler zaten karşılaştırmada.');
+        };
+        document.getElementById('btnCmpAddBasket').onclick = () => {
+          let added = 0;
+          for (const b of state.basket) {
+            if (!state.compareList.includes(b.osymCode)) { state.compareList.push(b.osymCode); added++; }
+          }
+          if (!state.basket.length) return showToast('Tercih listeniz boş!');
+          saveCompareList(); updateKPIs(); renderTable(); renderFavDrawer(); renderBasketDrawer(); renderCompareTab();
+          showToast(added ? `${added} tercih karşılaştırmaya eklendi ⚖️` : 'Tüm tercihler zaten karşılaştırmada.');
+        };
+        document.getElementById('btnCmpClear').onclick = () => {
+          if (!state.compareList.length) return;
+          state.compareList = [];
+          saveCompareList(); updateKPIs(); renderTable(); renderFavDrawer(); renderBasketDrawer(); renderCompareTab();
+          showToast('Karşılaştırma listesi temizlendi.');
+        };
+        document.getElementById('compareBody').addEventListener('click', (e) => {
+          const mv = e.target.closest('[data-cmp-move]');
+          if (mv) {
+            const idx = parseInt(mv.dataset.cmpMove, 10);
+            moveCompareItem(idx, idx + parseInt(mv.dataset.dir, 10));
+            return;
+          }
+          const rm = e.target.closest('[data-cmp-remove]');
+          if (rm) toggleCompare(rm.dataset.cmpRemove);
+        });
 
         document.getElementById('btnFavSave').onclick = async () => {
           try { localStorage.setItem(FAV_KEY, JSON.stringify(state.favorites)); } catch {}
@@ -3192,6 +4032,8 @@ service cloud.firestore {
               await fbDb.collection('users').doc(currentUser.uid).set({
                 email: currentUser.email,
                 basket: state.basket,
+                favorites: state.favorites,
+                compareList: state.compareList,
                 rentNotes: state.rentNotes,
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
               }, { merge: true });
@@ -3213,10 +4055,8 @@ service cloud.firestore {
           const map = new Map(state.rows.map(r => [r.osymCode, r]));
           exportCsv(state.basket.map(b => map.get(b.osymCode)).filter(Boolean), 'tercih_listem_2026_3.csv', true);
         };
-        document.getElementById('btnDrawerClear').onclick = () => {
-          if (!state.basket.length || !confirm('Tercih listeniz tamamen temizlensin mi?')) return;
-          state.basket = []; saveBasket(); updateKPIs(); renderTable(); renderBasketTab(); renderBasketDrawer(); renderFavDrawer();
-        };
+        document.getElementById('btnDrawerPng').onclick = () => exportBasketPng();
+        document.getElementById('btnDrawerClear').onclick = () => clearBasket();
 
         const drawerBody = document.getElementById('drawerBody');
         drawerBody.addEventListener('input', (e) => {
@@ -3235,8 +4075,7 @@ service cloud.firestore {
           }
           const del = e.target.closest('[data-drawer-del]');
           if (del) {
-            state.basket.splice(parseInt(del.dataset.drawerDel, 10), 1);
-            saveBasket(); updateKPIs(); renderTable(); renderBasketTab(); renderBasketDrawer(); renderFavDrawer();
+            removeBasketAt(parseInt(del.dataset.drawerDel, 10));
           }
         });
         drawerBody.addEventListener('dragstart', (e) => {
@@ -3430,6 +4269,7 @@ service cloud.firestore {
           const copyEl = e.target.closest('[data-copy]'); if (copyEl) { copyText(copyEl.dataset.copy); return; }
           const favToggle = e.target.closest('[data-fav-toggle]'); if (favToggle) { toggleFavorite(favToggle.dataset.favToggle); return; }
           const bToggle = e.target.closest('[data-basket-toggle]'); if (bToggle) { toggleBasket(bToggle.dataset.basketToggle); return; }
+          const cmpToggle = e.target.closest('[data-cmp-toggle]'); if (cmpToggle) { toggleCompare(cmpToggle.dataset.cmpToggle); return; }
           const detailBtn = e.target.closest('[data-detail-id]'); if (detailBtn) { openDetailModal(parseInt(detailBtn.dataset.detailId, 10)); return; }
           const nitClick = e.target.closest('[data-nit-click]');
           if (nitClick) { const c = nitClick.dataset.nitClick; showToast(`${c}: ${(state.nits[c] || 'Kılavuz kodu').slice(0, 110)}`); return; }
@@ -3503,7 +4343,7 @@ service cloud.firestore {
             return;
           }
           const del = e.target.closest('[data-del-basket]');
-          if (del) { state.basket.splice(parseInt(del.dataset.delBasket, 10), 1); saveBasket(); updateKPIs(); renderTable(); renderBasketTab(); renderBasketDrawer(); renderFavDrawer(); }
+          if (del) { removeBasketAt(parseInt(del.dataset.delBasket, 10)); }
         });
 
         document.getElementById('btnCopyBasketCodes').onclick = () => {
@@ -3514,11 +4354,9 @@ service cloud.firestore {
           const map = new Map(state.rows.map(r => [r.osymCode, r]));
           exportCsv(state.basket.map(b => map.get(b.osymCode)).filter(Boolean), 'tercih_listem_2026_3.csv', true);
         };
+        document.getElementById('btnExportBasketPng').onclick = () => exportBasketPng();
         document.getElementById('btnPrintBasket').onclick = () => window.print();
-        document.getElementById('btnClearBasket').onclick = () => {
-          if (!confirm('Tercih listeniz tamamen temizlensin mi?')) return;
-          state.basket = []; saveBasket(); updateKPIs(); renderTable(); renderBasketTab(); renderBasketDrawer(); renderFavDrawer();
-        };
+        document.getElementById('btnClearBasket').onclick = () => clearBasket();
 
         document.getElementById('btnCloseModal').onclick = () => document.getElementById('detailModal').classList.remove('open');
         document.getElementById('detailModal').onclick = (e) => { if (e.target.id === 'detailModal') e.target.classList.remove('open'); };
