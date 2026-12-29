@@ -59,7 +59,39 @@
       --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
+    }
+    *::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    *::-webkit-scrollbar-track {
+      background: transparent;
+      border-radius: 999px;
+    }
+    *::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.4);
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+      transition: background 0.15s;
+    }
+    *::-webkit-scrollbar-thumb:hover {
+      background: var(--primary);
+      border: 1px solid transparent;
+      background-clip: content-box;
+    }
+    *::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    *::-webkit-scrollbar-corner {
+      background: transparent;
+    }
     html {
       margin: 0;
       padding: 0;
@@ -141,9 +173,15 @@
     .sync-dot.err { background: #ef4444; }
     @keyframes pulse { 50% { opacity: 0.4; } }
 
-    .container { max-width: 1520px; margin: 0 auto; padding: 18px 20px 60px; transition: padding-right 0.24s ease; }
+    .container { max-width: 1520px; margin: 0 auto; padding: 18px 20px 60px; transition: padding-left 0.24s ease, padding-right 0.24s ease; }
     @media (min-width: 1180px) {
-      body.drawer-open .container { padding-right: 425px; }
+      body.drawer-open .container { padding-right: 390px; }
+      body.fav-drawer-open .container { padding-left: 390px; }
+      body.drawer-open.fav-drawer-open .container {
+        padding-left: 350px;
+        padding-right: 350px;
+      }
+      body.drawer-open.fav-drawer-open .side-drawer { width: 335px; }
     }
 
     .upload-panel {
@@ -260,7 +298,11 @@
     th.sortable:hover { color: var(--primary); }
     td { padding: 10px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
     tbody tr:hover { background: var(--surface-2); }
-    tbody tr.in-basket { background: rgba(13, 148, 136, 0.07); }
+    tbody tr.in-basket { background: rgba(13, 148, 136, 0.08); }
+    tbody tr.in-fav { box-shadow: inset 3px 0 0 var(--warn); }
+    .action-pair { display: flex; gap: 4px; align-items: center; }
+    .btn-fav-active { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+    .btn-tercih-active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
     .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
     .badge-blue { background: var(--primary-soft); color: var(--primary); }
@@ -369,14 +411,14 @@
     .muted { color: var(--text-light); }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
-    /* Collapsible Right Side Panel (Tercih Listem) */
+    /* Collapsible Side Panels (Left = Favoriler, Right = Tercih Listem) */
     .drawer-edge-btn {
       position: fixed;
       right: 0;
       top: 50%;
       transform: translateY(-50%);
       z-index: 55;
-      background: var(--primary);
+      background: var(--accent);
       color: #fff;
       border: none;
       border-radius: 10px 0 0 10px;
@@ -396,12 +438,24 @@
     .drawer-edge-btn:hover { padding-right: 13px; }
     body.drawer-open .drawer-edge-btn { opacity: 0; pointer-events: none; transform: translate(100%, -50%); }
 
+    .drawer-edge-btn.left {
+      right: auto;
+      left: 0;
+      background: var(--warn);
+      color: #fff;
+      border-radius: 0 10px 10px 0;
+      box-shadow: 3px 2px 14px rgba(0, 0, 0, 0.22);
+    }
+    body.dark .drawer-edge-btn.left { color: #0b1120; }
+    .drawer-edge-btn.left:hover { padding-left: 13px; padding-right: 9px; }
+    body.fav-drawer-open .drawer-edge-btn.left { opacity: 0; pointer-events: none; transform: translate(-100%, -50%); }
+
     .side-drawer {
       position: fixed;
       top: 0;
       right: 0;
       bottom: 0;
-      width: 405px;
+      width: 375px;
       max-width: 94vw;
       background: var(--surface);
       border-left: 1px solid var(--border-strong);
@@ -410,12 +464,22 @@
       display: flex;
       flex-direction: column;
       transform: translateX(100%);
-      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), width 0.24s ease;
     }
-    body.drawer-open .side-drawer { transform: translateX(0); }
+    body.drawer-open .side-drawer.right { transform: translateX(0); }
+
+    .side-drawer.left {
+      right: auto;
+      left: 0;
+      border-left: none;
+      border-right: 1px solid var(--border-strong);
+      box-shadow: 8px 0 28px rgba(0, 0, 0, 0.22);
+      transform: translateX(-100%);
+    }
+    body.fav-drawer-open .side-drawer.left { transform: translateX(0); }
 
     .drawer-header {
-      padding: 14px 16px;
+      padding: 13px 15px;
       border-bottom: 1px solid var(--border);
       background: var(--surface-2);
       display: flex;
@@ -424,7 +488,7 @@
       gap: 10px;
     }
     .drawer-toolbar {
-      padding: 10px 14px;
+      padding: 9px 13px;
       border-bottom: 1px solid var(--border);
       display: flex;
       gap: 6px;
@@ -443,7 +507,7 @@
     .drawer-body {
       flex: 1;
       overflow-y: auto;
-      padding: 12px;
+      padding: 11px;
       display: flex;
       flex-direction: column;
       gap: 9px;
@@ -478,6 +542,7 @@
       font-size: 12px;
       cursor: grab;
     }
+    .rank-badge.fav { background: var(--warn); }
     body.dark .rank-badge { color: #0b1120; }
     .drawer-item-title { font-size: 12.5px; font-weight: 700; line-height: 1.3; margin-bottom: 3px; }
     .drawer-item-sub { font-size: 11.5px; color: var(--text-muted); margin-bottom: 6px; }
@@ -493,9 +558,100 @@
       gap: 8px;
     }
 
+    /* Mobile Responsiveness */
+    @media (max-width: 768px) {
+      .topbar-inner { padding: 8px 12px; gap: 8px; }
+      .brand-logo { width: 34px; height: 34px; font-size: 14px; }
+      .brand h1 { font-size: 14px; }
+      .brand-sub { font-size: 11px; }
+      .top-actions { width: 100%; justify-content: flex-start; gap: 6px; }
+      .top-actions .btn-sm { padding: 5px 8px; font-size: 11.5px; }
+      .auth-pill { font-size: 11.5px; padding: 4px 8px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+      .container { padding: 10px 10px 76px; }
+      .upload-panel.compact { padding: 10px 12px; gap: 8px; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .kpi-card { padding: 10px 11px; }
+      .kpi-value { font-size: 20px; }
+      .kpi-label { font-size: 10.5px; }
+
+      .filter-grid { grid-template-columns: 1fr !important; gap: 8px; }
+      .filter-grid .field[style*="span 2"] { grid-column: auto !important; }
+      .pill-row { gap: 6px; }
+      .pill { padding: 5px 10px; font-size: 12px; }
+      .card { padding: 12px; }
+      .tabs { gap: 4px; -webkit-overflow-scrolling: touch; }
+      .tab-btn { padding: 8px 11px; font-size: 12.5px; }
+
+      /* Responsive table -> stacked cards for Main & Basket tables */
+      .mobile-cards-table thead { display: none; }
+      .mobile-cards-table, .mobile-cards-table tbody, .mobile-cards-table tr, .mobile-cards-table td {
+        display: block; width: 100%;
+      }
+      .mobile-cards-table tr {
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        margin-bottom: 10px;
+        padding: 10px;
+        background: var(--surface);
+      }
+      .mobile-cards-table td {
+        border: none;
+        padding: 3px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+        text-align: right;
+      }
+      .mobile-cards-table td::before {
+        content: attr(data-label);
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-light);
+        text-transform: uppercase;
+        text-align: left;
+        flex-shrink: 0;
+      }
+      .mobile-cards-table td[data-label="Kurum / Hastane"],
+      .mobile-cards-table td[data-label="Kadro Ünvanı"] {
+        flex-direction: column;
+        text-align: left;
+        align-items: flex-start;
+      }
+
+      /* Mobile bottom floating buttons instead of vertical side tabs */
+      .drawer-edge-btn {
+        top: auto;
+        bottom: 12px;
+        right: 12px;
+        transform: none;
+        writing-mode: horizontal-tb;
+        border-radius: 999px;
+        padding: 9px 14px;
+        font-size: 12px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+      }
+      body.drawer-open .drawer-edge-btn { transform: translateY(80px); }
+      .drawer-edge-btn.left {
+        top: auto;
+        bottom: 12px;
+        left: 12px;
+        right: auto;
+        border-radius: 999px;
+        padding: 9px 14px;
+      }
+      body.fav-drawer-open .drawer-edge-btn.left { transform: translateY(80px); }
+
+      .side-drawer { width: 100vw; max-width: 100vw; }
+      .modal { padding: 14px; max-height: 92vh; }
+      .detail-grid { grid-template-columns: 1fr; }
+      .city-grid { grid-template-columns: 1fr; }
+    }
+
     @media print {
       .topbar, .upload-panel, .tabs, .no-print, .side-drawer, .drawer-edge-btn { display: none !important; }
-      body.drawer-open .container { padding-right: 20px !important; }
+      body.drawer-open .container, body.fav-drawer-open .container { padding-left: 20px !important; padding-right: 20px !important; }
       body { background: #fff; color: #000; }
       .card { border: none; box-shadow: none; padding: 0; }
     }
@@ -519,7 +675,8 @@
         <button class="btn btn-sm btn-primary" id="btnOpenAuth">🔐 Giriş Yap / Kayıt Ol</button>
         <button class="btn btn-sm hidden" id="btnSyncCloud" title="Kılavuz ve Tercih Listesini Firestore ile eşitle">☁️ Firestore Eşitle</button>
         <button class="btn btn-sm hidden" id="btnSignOut">Çıkış</button>
-        <button class="btn btn-sm btn-accent" id="btnToggleDrawer" title="Yan Tercih Listesi Panelini Aç / Kapat">⭐ Tercih Paneli (<span id="drawerTopCount">0/30</span>)</button>
+        <button class="btn btn-sm" id="btnToggleFavDrawer" style="border-color:var(--warn);" title="Sol Favoriler Panelini Aç / Kapat">⭐ Favoriler (<span id="favTopCount">0</span>)</button>
+        <button class="btn btn-sm btn-accent" id="btnToggleDrawer" title="Sağ Tercih Listesi Panelini Aç / Kapat">📋 Tercihler (<span id="drawerTopCount">0/30</span>)</button>
         <button class="btn btn-sm" id="btnUploadTrigger" title="Ek veya yeni PDF kılavuz yükle">📄 PDF Ekle/Değiştir</button>
         <button class="btn btn-sm" id="btnExportCsv" title="Filtrelenmiş tabloyu Excel/CSV olarak indir">📊 Excel/CSV</button>
         <button class="btn btn-sm btn-icon" id="btnTheme" title="Gece / Gündüz Teması">🌙</button>
@@ -591,6 +748,11 @@
           <div class="kpi-value" id="kpiTitles">0</div>
           <div class="kpi-sub">Farklı ünvan</div>
         </div>
+        <div class="kpi-card warn">
+          <div class="kpi-label">Favorilerim</div>
+          <div class="kpi-value" id="kpiFavs">0</div>
+          <div class="kpi-sub" id="kpiFavsSub">Emin olmadıklarım</div>
+        </div>
         <div class="kpi-card accent">
           <div class="kpi-label">Tercih Listem</div>
           <div class="kpi-value" id="kpiBasket">0 / 30</div>
@@ -599,12 +761,12 @@
       </div>
 
       <nav class="tabs" role="tablist">
-        <button class="tab-btn active" data-tab="tab-list">📋 Detaylı Kadro Tablosu <span class="tab-badge" id="badgeTabList">0</span></button>
+        <button class="tab-btn active" data-tab="tab-list">📑 Detaylı Kadro Tablosu <span class="tab-badge" id="badgeTabList">0</span></button>
         <button class="tab-btn" data-tab="tab-stats">📊 Genel İstatistikler</button>
         <button class="tab-btn" data-tab="tab-cities">🏙️ Şehir &amp; Hastane Rehberi <span class="tab-badge" id="badgeTabCities">0</span></button>
         <button class="tab-btn" data-tab="tab-titles">🩺 Kadro &amp; Bölüm Analizi <span class="tab-badge" id="badgeTabTitles">0</span></button>
         <button class="tab-btn" data-tab="tab-nits">🏷️ Nitelik Kodları <span class="tab-badge" id="badgeTabNits">0</span></button>
-        <button class="tab-btn" data-tab="tab-basket">⭐ Tercih Listem <span class="tab-badge" id="badgeTabBasket">0</span></button>
+        <button class="tab-btn" data-tab="tab-basket">📋 Tercih Listem <span class="tab-badge" id="badgeTabBasket">0</span></button>
         <button class="tab-btn" data-tab="tab-debug">☁️ Sistem &amp; Firestore Durumu</button>
       </nav>
 
@@ -691,7 +853,11 @@
             </label>
             <label class="pin-chk" title="Açıklamalılar filtresini sabitle"><input type="checkbox" data-pin-field="onlyNotes" /> 📌</label>
             <label style="display:inline-flex; align-items:center; gap:5px; font-size:12.5px; cursor:pointer; margin-left:6px;">
-              <input type="checkbox" id="fOnlyBasket" /> Tercih Listem
+              <input type="checkbox" id="fOnlyFavs" /> ⭐ Favorilerim
+            </label>
+            <label class="pin-chk" title="Favoriler filtresini sabitle"><input type="checkbox" data-pin-field="onlyFavs" /> 📌</label>
+            <label style="display:inline-flex; align-items:center; gap:5px; font-size:12.5px; cursor:pointer; margin-left:6px;">
+              <input type="checkbox" id="fOnlyBasket" /> 📋 Tercih Listem
             </label>
             <label class="pin-chk" title="Tercih listem filtresini sabitle"><input type="checkbox" data-pin-field="onlyBasket" /> 📌</label>
             <span class="badge badge-teal hidden" id="pinnedFilterBadge">📌 0 Sabit</span>
@@ -714,10 +880,10 @@
             </label>
           </div>
           <div class="table-wrap">
-            <table>
+            <table class="mobile-cards-table">
               <thead>
                 <tr>
-                  <th style="width:42px;">Seç</th>
+                  <th style="width:76px;">Fav / Seç</th>
                   <th class="sortable" data-sort="level">Öğrenim ↕</th>
                   <th class="sortable" data-sort="osymCode">ÖSYM Kodu ↕</th>
                   <th class="sortable" data-sort="sbCode">SB</th>
@@ -891,8 +1057,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">⭐ Tercih Listem (ÖSYM Maksimum 30 Tercih • Buluta Otomatik Kaydedilir)</h3>
-              <div class="muted" style="font-size:13px;" id="basketWarningText">Kadro tablosundan ☆ butonuna basarak tercih listenizi oluşturabilirsiniz.</div>
+              <h3 class="card-title">📋 Tercih Listem (ÖSYM Maksimum 30 Tercih • Buluta Otomatik Kaydedilir)</h3>
+              <div class="muted" style="font-size:13px;" id="basketWarningText">Kadro tablosundan ✅ butonuna basarak tercih listenizi oluşturabilirsiniz.</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="btn btn-sm" id="btnCopyBasketCodes">📋 Kodları Kopyala</button>
@@ -902,7 +1068,7 @@
             </div>
           </div>
           <div class="table-wrap">
-            <table>
+            <table class="mobile-cards-table">
               <thead>
                 <tr>
                   <th style="width:55px;">Sıra</th>
@@ -981,8 +1147,9 @@ service cloud.firestore {
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; border-top:1px solid var(--border); padding-top:12px;">
         <a class="btn btn-sm" id="modalMapsLink" target="_blank" rel="noopener">📍 Haritada Hastaneyi Gör</a>
-        <button class="btn btn-sm" id="modalCopyCode">📋 ÖSYM Kodunu Kopyala</button>
-        <button class="btn btn-sm btn-primary" id="modalToggleBasket">⭐ Tercih Listeme Ekle</button>
+        <button class="btn btn-sm" id="modalCopyCode">📋 Kodu Kopyala</button>
+        <button class="btn btn-sm" id="modalToggleFav">☆ Favorilere Ekle</button>
+        <button class="btn btn-sm btn-primary" id="modalToggleBasket">📋 Tercih Listeme Ekle</button>
       </div>
     </div>
   </div>
@@ -1026,16 +1193,46 @@ service cloud.firestore {
 
   <div class="toast" id="toast">Hazır</div>
 
-  <!-- Floating Edge Tab for Side Drawer -->
-  <button class="drawer-edge-btn no-print" id="btnEdgeDrawer" title="Tercih Listesi Panelini Aç">
-    ⭐ Tercih Listem (<span id="drawerEdgeCount">0/30</span>)
+  <!-- Floating Edge Tab for Left Side Drawer (Favoriler) -->
+  <button class="drawer-edge-btn left no-print" id="btnEdgeFavDrawer" title="Favoriler Panelini Aç">
+    ⭐ Favoriler (<span id="favEdgeCount">0</span>)
   </button>
 
-  <!-- Collapsible Side Drawer (Tercih Listem) -->
-  <aside class="side-drawer no-print" id="basketDrawer" aria-label="Tercih Listesi Yan Paneli">
+  <!-- Collapsible Left Side Drawer (Favoriler) -->
+  <aside class="side-drawer left no-print" id="favDrawer" aria-label="Favoriler Yan Paneli">
     <div class="drawer-header">
       <div>
-        <strong style="font-size:15px;">⭐ Tercih Listem (<span id="drawerHeaderCount">0 / 30</span>)</strong>
+        <strong style="font-size:15px;">⭐ Favorilerim (<span id="favHeaderCount">0</span>)</strong>
+        <div class="muted" style="font-size:11.5px;" id="favHeaderSub">Düşündüğün / emin olamadığın kadrolar</div>
+      </div>
+      <button class="btn btn-sm" id="btnCloseFavDrawer" title="Paneli Kapat">✕ Kapat</button>
+    </div>
+
+    <div class="drawer-toolbar">
+      <button class="btn btn-sm btn-primary" id="btnFavSave" title="Yerel ve Firestore'a anında kaydet">💾 Kaydet</button>
+      <button class="btn btn-sm" id="btnFavCopy" title="Favori ÖSYM kodlarını kopyala">📋 Kodlar</button>
+      <button class="btn btn-sm" id="btnFavFilterOnly" title="Tabloda sadece favorileri göster">🔍 Tabloda Göster</button>
+      <button class="btn btn-sm" id="btnFavClear" title="Favorileri temizle" style="margin-left:auto;">🗑️</button>
+    </div>
+
+    <div class="drawer-body" id="favDrawerBody"></div>
+
+    <div class="drawer-footer">
+      <span id="favSyncLabel">Yerel + Bulut Kayıt</span>
+      <span class="muted" style="font-size:11px;">Sürükle &amp; Bırak veya ✅ ile Tercihe Aktar</span>
+    </div>
+  </aside>
+
+  <!-- Floating Edge Tab for Right Side Drawer (Tercih Listem) -->
+  <button class="drawer-edge-btn no-print" id="btnEdgeDrawer" title="Tercih Listesi Panelini Aç">
+    📋 Tercih Listem (<span id="drawerEdgeCount">0/30</span>)
+  </button>
+
+  <!-- Collapsible Right Side Drawer (Tercih Listem) -->
+  <aside class="side-drawer right no-print" id="basketDrawer" aria-label="Tercih Listesi Yan Paneli">
+    <div class="drawer-header">
+      <div>
+        <strong style="font-size:15px;">📋 Tercih Listem (<span id="drawerHeaderCount">0 / 30</span>)</strong>
         <div class="muted" style="font-size:11.5px;" id="drawerHeaderSub">0 kontenjan • Sürükle veya ▲▼ ile sırala</div>
       </div>
       <button class="btn btn-sm" id="btnCloseDrawer" title="Paneli Kapat">✕ Kapat</button>
@@ -1418,13 +1615,14 @@ service cloud.firestore {
           guideVersion: '2026-3-tablo2'
         },
         filtered: [],
-        filters: { query: '', city: '', title: '', hospitalType: '', nit: '', minQuota: '', teskilat: '', level: '', onlyNotes: false, onlyBasket: false },
+        filters: { query: '', city: '', title: '', hospitalType: '', nit: '', minQuota: '', teskilat: '', level: '', onlyNotes: false, onlyFavs: false, onlyBasket: false },
         sort: { key: 'quota', dir: 'desc' },
         page: 1,
         pageSize: 100,
         statsScope: 'filtered',
         selectedCity: null,
         basket: [],
+        favorites: [],
         rentNotes: {}, // { hospitalName: '22.000 TL 2+1 baktım' }
         hospitalLocations: {}, // { hospitalName: { ilce, source } }
         pinnedFields: {} // { fieldKey: savedValue } -> only ticked fields stay pinned
@@ -1433,11 +1631,13 @@ service cloud.firestore {
       const DB_NAME = 'SB_Tercih_2026_3_DB';
       const DB_STORE = 'datasets';
       const BASKET_KEY = 'sb_tercih_2026_3_basket_v1';
+      const FAV_KEY = 'sb_tercih_2026_3_favorites_v1';
       const RENT_NOTES_KEY = 'sb_tercih_2026_3_rent_notes_v1';
       const HOSP_LOC_KEY = 'sb_tercih_2026_3_hosp_locs_v1';
       const PINNED_FIELDS_KEY = 'sb_tercih_2026_3_pinned_fields_v1';
       const THEME_KEY = 'sb_tercih_theme';
       const DRAWER_KEY = 'sb_tercih_drawer_open';
+      const FAV_DRAWER_KEY = 'sb_tercih_fav_drawer_open';
 
       function openDb() {
         return new Promise((resolve, reject) => {
@@ -1554,6 +1754,8 @@ service cloud.firestore {
       function loadLocalBasket() {
         try { state.basket = JSON.parse(localStorage.getItem(BASKET_KEY) || '[]') || []; }
         catch { state.basket = []; }
+        try { state.favorites = JSON.parse(localStorage.getItem(FAV_KEY) || '[]') || []; }
+        catch { state.favorites = []; }
         try { state.rentNotes = JSON.parse(localStorage.getItem(RENT_NOTES_KEY) || '{}') || {}; }
         catch { state.rentNotes = {}; }
         try { state.hospitalLocations = JSON.parse(localStorage.getItem(HOSP_LOC_KEY) || '{}') || {}; }
@@ -1564,6 +1766,10 @@ service cloud.firestore {
 
       function saveBasket() {
         try { localStorage.setItem(BASKET_KEY, JSON.stringify(state.basket)); } catch {}
+        scheduleCloudBasketSync();
+      }
+      function saveFavorites() {
+        try { localStorage.setItem(FAV_KEY, JSON.stringify(state.favorites)); } catch {}
         scheduleCloudBasketSync();
       }
       function saveRentNotes() {
@@ -1600,6 +1806,7 @@ service cloud.firestore {
             await fbDb.collection('users').doc(currentUser.uid).set({
               email: currentUser.email,
               basket: state.basket,
+              favorites: state.favorites,
               rentNotes: state.rentNotes,
               hospitalLocations: state.hospitalLocations,
               pinnedFields: state.pinnedFields,
@@ -1636,18 +1843,24 @@ service cloud.firestore {
               applyPinnedFieldsToUI();
               applyFilters();
             }
+            if (Array.isArray(data.favorites) && data.favorites.length > 0) {
+              state.favorites = data.favorites;
+              try { localStorage.setItem(FAV_KEY, JSON.stringify(state.favorites)); } catch {}
+            }
             if (Array.isArray(data.basket) && data.basket.length > 0) {
               state.basket = data.basket;
               try { localStorage.setItem(BASKET_KEY, JSON.stringify(state.basket)); } catch {}
-              updateKPIs();
-              renderTable();
-              renderBasketTab();
-              renderBasketDrawer();
-            } else if (state.basket.length > 0 || Object.keys(state.rentNotes).length > 0 || Object.keys(state.hospitalLocations).length > 0 || Object.keys(state.pinnedFields).length > 0) {
-              await uRef.set({ email: user.email, basket: state.basket, rentNotes: state.rentNotes, hospitalLocations: state.hospitalLocations, pinnedFields: state.pinnedFields, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+            }
+            updateKPIs();
+            renderTable();
+            renderBasketTab();
+            renderBasketDrawer();
+            renderFavDrawer();
+            if (!(Array.isArray(data.basket) && data.basket.length > 0) && (state.basket.length > 0 || state.favorites.length > 0 || Object.keys(state.rentNotes).length > 0 || Object.keys(state.hospitalLocations).length > 0 || Object.keys(state.pinnedFields).length > 0)) {
+              await uRef.set({ email: user.email, basket: state.basket, favorites: state.favorites, rentNotes: state.rentNotes, hospitalLocations: state.hospitalLocations, pinnedFields: state.pinnedFields, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
             }
           } else {
-            await uRef.set({ email: user.email, basket: state.basket, rentNotes: state.rentNotes, hospitalLocations: state.hospitalLocations, pinnedFields: state.pinnedFields, createdAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+            await uRef.set({ email: user.email, basket: state.basket, favorites: state.favorites, rentNotes: state.rentNotes, hospitalLocations: state.hospitalLocations, pinnedFields: state.pinnedFields, createdAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
           }
 
           // 2. Check shared guide in Firestore (guides/kpss_2026_3_meta)
@@ -2010,6 +2223,7 @@ service cloud.firestore {
         renderNitsTab();
         renderBasketTab();
         renderBasketDrawer();
+        renderFavDrawer();
         renderDebugTab();
         renderFirestoreStatus();
       }
@@ -2031,6 +2245,7 @@ service cloud.firestore {
         document.getElementById('fHospitalType').value = state.filters.hospitalType || '';
         document.getElementById('fTeskilat').value = state.filters.teskilat || '';
         document.getElementById('fOnlyNotes').checked = !!state.filters.onlyNotes;
+        document.getElementById('fOnlyFavs').checked = !!state.filters.onlyFavs;
         document.getElementById('fOnlyBasket').checked = !!state.filters.onlyBasket;
         document.querySelectorAll('.pill[data-level]').forEach(x => {
           x.classList.toggle('active', x.dataset.level === (state.filters.level || ''));
@@ -2090,7 +2305,8 @@ service cloud.firestore {
           qTokens: foldTr(f.query).split(/\s+/).filter(Boolean),
           nitFold: foldTr(f.nit),
           minQ: f.minQuota ? parseInt(f.minQuota, 10) : 0,
-          basketSet: new Set(state.basket.map(b => b.osymCode))
+          basketSet: new Set(state.basket.map(b => b.osymCode)),
+          favSet: new Set(state.favorites.map(x => x.osymCode))
         };
       }
 
@@ -2103,6 +2319,7 @@ service cloud.firestore {
         if (excludeKey !== 'teskilat' && f.teskilat && r.teskilat !== f.teskilat) return false;
         if (ctx.minQ && r.quota < ctx.minQ) return false;
         if (f.onlyNotes && !r.note) return false;
+        if (f.onlyFavs && !ctx.favSet.has(r.osymCode)) return false;
         if (f.onlyBasket && !ctx.basketSet.has(r.osymCode)) return false;
 
         if (ctx.nitFold) {
@@ -2187,6 +2404,13 @@ service cloud.firestore {
         document.getElementById('kpiHospitals').textContent = hospitals.size.toLocaleString('tr-TR');
         document.getElementById('kpiTitles').textContent = titles.size.toLocaleString('tr-TR');
 
+        const favCodes = new Set(state.favorites.map(f => f.osymCode));
+        const favQuota = state.rows.filter(r => favCodes.has(r.osymCode)).reduce((s, r) => s + r.quota, 0);
+        const kpiFavs = document.getElementById('kpiFavs');
+        const kpiFavsSub = document.getElementById('kpiFavsSub');
+        if (kpiFavs) kpiFavs.textContent = state.favorites.length;
+        if (kpiFavsSub) kpiFavsSub.textContent = `${favQuota.toLocaleString('tr-TR')} kontenjan`;
+
         const basketCodes = new Set(state.basket.map(b => b.osymCode));
         const basketQuota = state.rows.filter(r => basketCodes.has(r.osymCode)).reduce((s, r) => s + r.quota, 0);
         document.getElementById('kpiBasket').textContent = `${state.basket.length} / 30`;
@@ -2201,6 +2425,10 @@ service cloud.firestore {
         const edgeCnt = document.getElementById('drawerEdgeCount');
         if (topCnt) topCnt.textContent = `${state.basket.length}/30`;
         if (edgeCnt) edgeCnt.textContent = `${state.basket.length}/30`;
+        const fTop = document.getElementById('favTopCount');
+        const fEdge = document.getElementById('favEdgeCount');
+        if (fTop) fTop.textContent = state.favorites.length;
+        if (fEdge) fEdge.textContent = state.favorites.length;
       }
 
       function renderTable() {
@@ -2211,6 +2439,7 @@ service cloud.firestore {
         const start = (state.page - 1) * ps;
         const slice = list.slice(start, start + ps);
         const basketSet = new Set(state.basket.map(b => b.osymCode));
+        const favSet = new Set(state.favorites.map(f => f.osymCode));
         const fQuota = list.reduce((s, r) => s + r.quota, 0);
 
         document.getElementById('tableSummaryTitle').textContent = `${list.length.toLocaleString('tr-TR')} Kadro Satırı (Toplam ${fQuota.toLocaleString('tr-TR')} Kontenjan)`;
@@ -2226,6 +2455,7 @@ service cloud.firestore {
 
         tbody.innerHTML = slice.map(r => {
           const inB = basketSet.has(r.osymCode);
+          const inF = favSet.has(r.osymCode);
           const lvlBadge = r.level === 'Lisans' ? 'badge-purple' : r.level === 'Ön Lisans' ? 'badge-blue' : 'badge-warn';
           const nitsHtml = r.nits.map(c => {
             const desc = state.nits[c] || 'Kılavuz nitelik kodu';
@@ -2233,17 +2463,23 @@ service cloud.firestore {
           }).join('');
           const noteBadge = r.note ? `<div style="margin-top:4px;"><span class="badge badge-warn" style="cursor:pointer;" data-detail-id="${r.id}" title="${esc(r.note)}">📝 Açıklama Var</span></div>` : '';
 
-          return `<tr class="${inB ? 'in-basket' : ''}">
-            <td><button class="btn btn-sm btn-icon" data-basket-toggle="${esc(r.osymCode)}">${inB ? '⭐' : '☆'}</button></td>
-            <td><span class="badge ${lvlBadge}">${esc(r.level)}</span></td>
-            <td><span class="code-chip" data-copy="${esc(r.osymCode)}">${esc(r.osymCode)}</span></td>
-            <td class="muted mono">${esc(r.sbCode || '—')}</td>
-            <td><strong>${esc(r.city)}</strong><br><span class="muted" style="font-size:11px;">${esc(r.teskilat)}</span></td>
-            <td><div style="font-weight:600;">${esc(r.hospital)}</div><span class="badge badge-gray" style="margin-top:3px;">${esc(r.hospitalType)}</span></td>
-            <td><strong>${esc(r.title)}</strong></td>
-            <td><span class="kontenjan-box">${r.quota}</span></td>
-            <td>${nitsHtml}${noteBadge}</td>
-            <td><button class="btn btn-sm" data-detail-id="${r.id}">Detay</button></td>
+          const rowCls = [inB ? 'in-basket' : '', inF ? 'in-fav' : ''].filter(Boolean).join(' ');
+          return `<tr class="${rowCls}">
+            <td data-label="Fav / Seç">
+              <div class="action-pair">
+                <button class="btn btn-sm btn-icon ${inF ? 'btn-fav-active' : ''}" data-fav-toggle="${esc(r.osymCode)}" title="${inF ? 'Favorilerden çıkar' : 'Favorilere ekle (düşündüklerim)'}">${inF ? '⭐' : '☆'}</button>
+                <button class="btn btn-sm btn-icon ${inB ? 'btn-tercih-active' : ''}" data-basket-toggle="${esc(r.osymCode)}" title="${inB ? 'Tercih listesinden çıkar' : 'Tercih listeme ekle'}">${inB ? '✅' : '📋'}</button>
+              </div>
+            </td>
+            <td data-label="Öğrenim"><span class="badge ${lvlBadge}">${esc(r.level)}</span></td>
+            <td data-label="ÖSYM Kodu"><span class="code-chip" data-copy="${esc(r.osymCode)}">${esc(r.osymCode)}</span></td>
+            <td data-label="SB Kodu" class="muted mono">${esc(r.sbCode || '—')}</td>
+            <td data-label="İl / Teşkilat"><strong>${esc(r.city)}</strong> <span class="muted" style="font-size:11px;">(${esc(r.teskilat)})</span></td>
+            <td data-label="Kurum / Hastane"><div style="font-weight:600;">${esc(r.hospital)}</div><span class="badge badge-gray" style="margin-top:3px;">${esc(r.hospitalType)}</span></td>
+            <td data-label="Kadro Ünvanı"><strong>${esc(r.title)}</strong></td>
+            <td data-label="Kontenjan"><span class="kontenjan-box">${r.quota}</span></td>
+            <td data-label="Nitelik">${nitsHtml}${noteBadge}</td>
+            <td data-label="İşlem"><button class="btn btn-sm" data-detail-id="${r.id}">Detay</button></td>
           </tr>`;
         }).join('');
       }
@@ -2447,15 +2683,34 @@ service cloud.firestore {
         const idx = state.basket.findIndex(b => b.osymCode === osymCode);
         if (idx >= 0) { state.basket.splice(idx, 1); showToast('Tercih listesinden çıkarıldı'); }
         else {
-          showToast(state.basket.length >= 30 ? 'Uyarı: Maksimum 30 tercih sınırı aşıldı!' : 'Tercih listene eklendi ⭐');
+          showToast(state.basket.length >= 30 ? 'Uyarı: Maksimum 30 tercih sınırı aşıldı!' : 'Tercih listene eklendi 📋');
           state.basket.push({ osymCode, note: '' });
         }
-        saveBasket(); updateKPIs(); renderTable(); renderBasketTab(); renderBasketDrawer();
+        saveBasket(); updateKPIs(); renderTable(); renderBasketTab(); renderBasketDrawer(); renderFavDrawer();
+      }
+
+      function toggleFavorite(osymCode) {
+        const idx = state.favorites.findIndex(f => f.osymCode === osymCode);
+        if (idx >= 0) {
+          state.favorites.splice(idx, 1);
+          showToast('Favorilerden çıkarıldı');
+        } else {
+          state.favorites.push({ osymCode, note: '' });
+          showToast('Favorilere eklendi ⭐');
+        }
+        saveFavorites(); updateKPIs(); renderTable(); renderFavDrawer();
       }
 
       function setDrawerOpen(open) {
+        if (open && window.innerWidth <= 768) setFavDrawerOpen(false);
         document.body.classList.toggle('drawer-open', !!open);
         try { localStorage.setItem(DRAWER_KEY, open ? '1' : '0'); } catch {}
+      }
+
+      function setFavDrawerOpen(open) {
+        if (open && window.innerWidth <= 768) setDrawerOpen(false);
+        document.body.classList.toggle('fav-drawer-open', !!open);
+        try { localStorage.setItem(FAV_DRAWER_KEY, open ? '1' : '0'); } catch {}
       }
 
       function moveBasketItem(fromIdx, toIdx) {
@@ -2465,6 +2720,78 @@ service cloud.firestore {
         saveBasket();
         renderBasketTab();
         renderBasketDrawer();
+      }
+
+      function moveFavItem(fromIdx, toIdx) {
+        if (fromIdx === toIdx || toIdx < 0 || toIdx >= state.favorites.length) return;
+        const [moved] = state.favorites.splice(fromIdx, 1);
+        state.favorites.splice(toIdx, 0, moved);
+        saveFavorites();
+        renderFavDrawer();
+      }
+
+      let favDragSrcIdx = null;
+      function renderFavDrawer() {
+        const body = document.getElementById('favDrawerBody');
+        if (!body) return;
+
+        const rowMap = new Map(state.rows.map(r => [r.osymCode, r]));
+        const basketSet = new Set(state.basket.map(b => b.osymCode));
+        let totalQ = 0;
+        for (const item of state.favorites) {
+          const r = rowMap.get(item.osymCode);
+          if (r) totalQ += r.quota;
+        }
+
+        document.getElementById('favHeaderCount').textContent = state.favorites.length;
+        document.getElementById('favHeaderSub').textContent = `${totalQ.toLocaleString('tr-TR')} kontenjan • Düşündüğün / emin olmadıkların`;
+        document.getElementById('favSyncLabel').textContent = currentUser ? `☁️ ${currentUser.email}` : '💾 Tarayıcıda Kayıtlı';
+
+        if (!state.favorites.length) {
+          body.innerHTML = `<div class="muted" style="text-align:center; padding:36px 14px; font-size:13px;">
+            Favoriler listen şu an boş.<br><br>Tablodaki <strong>☆</strong> yıldızına basarak emin olamadığın veya sonradan karar vereceğin kadroları burada toplayabilirsin.
+          </div>`;
+          return;
+        }
+
+        body.innerHTML = state.favorites.map((item, idx) => {
+          const r = rowMap.get(item.osymCode);
+          if (!r) {
+            return `<div class="drawer-item" draggable="true" data-fav-idx="${idx}">
+              <div class="drawer-item-top">
+                <span class="rank-badge fav">⭐ ${idx + 1}</span>
+                <span class="code-chip">${esc(item.osymCode)}</span>
+                <button class="btn btn-sm btn-danger" data-fav-del="${idx}">✕</button>
+              </div>
+              <div class="muted" style="font-size:12px;">Yüklü tabloda bulunamadı</div>
+            </div>`;
+          }
+          const inB = basketSet.has(r.osymCode);
+          const rent = estimateRentForInstitution(r.hospital, r.city);
+          return `<div class="drawer-item" draggable="true" data-fav-idx="${idx}">
+            <div class="drawer-item-top">
+              <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                <span class="rank-badge fav" title="Sürükleyerek taşı">⭐ ${idx + 1}</span>
+                <span class="code-chip" data-copy="${esc(r.osymCode)}" title="Kopyala">${esc(r.osymCode)}</span>
+                <span class="badge badge-blue">${esc(r.city)}</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:3px;">
+                <button class="btn btn-sm" style="padding:3px 6px;" data-fav-move="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} title="Yukarı">▲</button>
+                <button class="btn btn-sm" style="padding:3px 6px;" data-fav-move="${idx}" data-dir="1" ${idx === state.favorites.length - 1 ? 'disabled' : ''} title="Aşağı">▼</button>
+                <button class="btn btn-sm btn-danger" style="padding:3px 6px;" data-fav-del="${idx}" title="Favorilerden çıkar">✕</button>
+              </div>
+            </div>
+            <div class="drawer-item-title">${esc(r.hospital)}</div>
+            <div class="drawer-item-sub">
+              <strong>${esc(r.title)}</strong> • <span style="color:var(--accent); font-weight:700;">${r.quota} kişi</span> • 🏠 ${rent.avg ? '~' + fmtTL(rent.avg) : '—'}
+            </div>
+            <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+              <input class="input" style="padding:4px 8px; font-size:11.5px; flex:1; min-width:110px;" data-fav-note="${idx}" value="${esc(item.note)}" placeholder="Neden düşünüyorum..." />
+              <button class="btn btn-sm ${inB ? 'btn-tercih-active' : 'btn-accent'}" style="padding:4px 8px;" data-basket-toggle="${esc(r.osymCode)}" title="${inB ? 'Tercih listesinden çıkar' : 'Tercih listeme aktar'}">${inB ? '✅ Tercihte' : '📋 Tercihe Ekle'}</button>
+              <button class="btn btn-sm" style="padding:4px 8px;" data-detail-id="${r.id}">Detay</button>
+            </div>
+          </div>`;
+        }).join('');
       }
 
       let dragSrcIdx = null;
@@ -2493,7 +2820,7 @@ service cloud.firestore {
 
         if (!state.basket.length) {
           body.innerHTML = `<div class="muted" style="text-align:center; padding:36px 14px; font-size:13px;">
-            Tercih listen şu an boş.<br><br>Tablodaki <strong>☆</strong> butonuna basarak yan listeye ekleyebilir, buradan sürükle-bırak ile sıralayabilirsin.
+            Tercih listen şu an boş.<br><br>Tablodaki <strong>📋</strong> butonuna basarak sağ listeye ekleyebilir, buradan sürükle-bırak ile sıralayabilirsin.
           </div>`;
           return;
         }
@@ -2543,7 +2870,7 @@ service cloud.firestore {
         const warnEl = document.getElementById('basketWarningText');
 
         if (!state.basket.length) {
-          tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:30px;" class="muted">Tercih listeniz boş. Tablodan ☆ simgesine basarak ekleyin.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:30px;" class="muted">Tercih listeniz boş. Tablodan 📋 simgesine basarak ekleyin.</td></tr>';
           warnEl.textContent = 'Listeniz Firebase hesabınızla giriş yaptığınızda bulutta otomatik korunur.';
           return;
         }
@@ -2557,16 +2884,16 @@ service cloud.firestore {
           }
           levels.add(r.level);
           return `<tr>
-            <td><strong>#${idx + 1}</strong></td>
-            <td><span class="code-chip" data-copy="${esc(r.osymCode)}">${esc(r.osymCode)}</span></td>
-            <td><span class="badge badge-blue">${esc(r.level)}</span></td>
-            <td><strong>${esc(r.city)}</strong></td>
-            <td>${esc(r.hospital)}</td>
-            <td>${esc(r.title)}</td>
-            <td><span class="kontenjan-box" style="font-size:12px;">${r.quota}</span></td>
-            <td>${r.nits.map(c => `<span class="nit-pill" title="${esc(state.nits[c] || '')}">${esc(c)}</span>`).join('')}</td>
-            <td><input class="input" style="padding:5px 8px; font-size:12px;" data-note-idx="${idx}" value="${esc(item.note)}" placeholder="Kişisel not..." /></td>
-            <td class="no-print" style="white-space:nowrap;">
+            <td data-label="Sıra"><strong>#${idx + 1}</strong></td>
+            <td data-label="ÖSYM Kodu"><span class="code-chip" data-copy="${esc(r.osymCode)}">${esc(r.osymCode)}</span></td>
+            <td data-label="Öğrenim"><span class="badge badge-blue">${esc(r.level)}</span></td>
+            <td data-label="İl"><strong>${esc(r.city)}</strong></td>
+            <td data-label="Kurum / Hastane">${esc(r.hospital)}</td>
+            <td data-label="Kadro Ünvanı">${esc(r.title)}</td>
+            <td data-label="Kontenjan"><span class="kontenjan-box" style="font-size:12px;">${r.quota}</span></td>
+            <td data-label="Nitelikler">${r.nits.map(c => `<span class="nit-pill" title="${esc(state.nits[c] || '')}">${esc(c)}</span>`).join('')}</td>
+            <td data-label="Kişisel Notum"><input class="input" style="padding:5px 8px; font-size:12px;" data-note-idx="${idx}" value="${esc(item.note)}" placeholder="Kişisel not..." /></td>
+            <td data-label="Sıra / Sil" class="no-print" style="white-space:nowrap;">
               <button class="btn btn-sm" data-move-basket="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''}>▲</button>
               <button class="btn btn-sm" data-move-basket="${idx}" data-dir="1" ${idx === state.basket.length - 1 ? 'disabled' : ''}>▼</button>
               <button class="btn btn-sm btn-danger" data-del-basket="${idx}">✕</button>
@@ -2670,6 +2997,7 @@ service cloud.firestore {
         const r = state.rows.find(x => x.id === rowId);
         if (!r) return;
         const inB = state.basket.some(b => b.osymCode === r.osymCode);
+        const inF = state.favorites.some(f => f.osymCode === r.osymCode);
         document.getElementById('modalLevelBadge').textContent = r.level;
         document.getElementById('modalHospital').textContent = r.hospital;
         document.getElementById('modalTitle').textContent = r.title;
@@ -2690,8 +3018,12 @@ service cloud.firestore {
           : '<div class="muted">Nitelik kodu bulunamadı.</div>';
         document.getElementById('modalMapsLink').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.hospital + ' ' + r.city);
         document.getElementById('modalCopyCode').onclick = () => copyText(r.osymCode);
+        const btnF = document.getElementById('modalToggleFav');
+        btnF.textContent = inF ? '⭐ Favoriden Çıkar' : '☆ Favorilere Ekle';
+        btnF.className = 'btn btn-sm ' + (inF ? 'btn-fav-active' : '');
+        btnF.onclick = () => { toggleFavorite(r.osymCode); openDetailModal(rowId); };
         const btnB = document.getElementById('modalToggleBasket');
-        btnB.textContent = inB ? '⭐ Listeden Çıkar' : '⭐ Tercih Listeme Ekle';
+        btnB.textContent = inB ? '✅ Tercih Listemden Çıkar' : '📋 Tercih Listeme Ekle';
         btnB.onclick = () => { toggleBasket(r.osymCode); openDetailModal(rowId); };
         document.getElementById('detailModal').classList.add('open');
       }
@@ -2759,12 +3091,98 @@ service cloud.firestore {
           localStorage.setItem(THEME_KEY, willDark ? 'dark' : 'light');
         };
 
-        // Collapsible Side Drawer Controls
+        // Collapsible Side Drawer Controls (Right = Tercih Listem, Left = Favoriler)
         if (localStorage.getItem(DRAWER_KEY) === '1') setDrawerOpen(true);
+        if (localStorage.getItem(FAV_DRAWER_KEY) === '1') setFavDrawerOpen(true);
         document.getElementById('btnToggleDrawer').onclick = () => setDrawerOpen(!document.body.classList.contains('drawer-open'));
         document.getElementById('btnEdgeDrawer').onclick = () => setDrawerOpen(true);
         document.getElementById('btnCloseDrawer').onclick = () => setDrawerOpen(false);
         document.getElementById('btnDrawerFullTab').onclick = () => { switchTab('tab-basket'); setDrawerOpen(false); };
+
+        document.getElementById('btnToggleFavDrawer').onclick = () => setFavDrawerOpen(!document.body.classList.contains('fav-drawer-open'));
+        document.getElementById('btnEdgeFavDrawer').onclick = () => setFavDrawerOpen(true);
+        document.getElementById('btnCloseFavDrawer').onclick = () => setFavDrawerOpen(false);
+
+        document.getElementById('btnFavSave').onclick = async () => {
+          try { localStorage.setItem(FAV_KEY, JSON.stringify(state.favorites)); } catch {}
+          if (currentUser && fbDb) {
+            setSyncState('busy', `${currentUser.email} • Kaydediliyor...`);
+            try {
+              await fbDb.collection('users').doc(currentUser.uid).set({
+                email: currentUser.email,
+                favorites: state.favorites,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              }, { merge: true });
+              setSyncState('ok', `${currentUser.email} • Bulut Eşit`);
+              showToast('Favorilerin tarayıcıya ve Firestore\'a kaydedildi!');
+            } catch (err) {
+              setSyncState('err', `${currentUser.email} • Kayıt Hatası`);
+              showToast('Yerel kaydedildi, Firestore hatası: ' + err.message);
+            }
+          } else {
+            showToast('Favorilerin tarayıcıya kaydedildi!');
+          }
+        };
+        document.getElementById('btnFavCopy').onclick = () => {
+          if (!state.favorites.length) return showToast('Favoriler boş!');
+          copyText(state.favorites.map((f, i) => `${i + 1}. ${f.osymCode}`).join('\n'));
+        };
+        document.getElementById('btnFavFilterOnly').onclick = () => {
+          state.filters.onlyFavs = !state.filters.onlyFavs;
+          document.getElementById('fOnlyFavs').checked = state.filters.onlyFavs;
+          applyFilters();
+          switchTab('tab-list');
+          if (window.innerWidth <= 768) setFavDrawerOpen(false);
+        };
+        document.getElementById('btnFavClear').onclick = () => {
+          if (!state.favorites.length || !confirm('Favoriler listeniz tamamen temizlensin mi?')) return;
+          state.favorites = []; saveFavorites(); updateKPIs(); renderTable(); renderFavDrawer();
+        };
+
+        const favBody = document.getElementById('favDrawerBody');
+        favBody.addEventListener('input', (e) => {
+          if (e.target.dataset.favNote !== undefined) {
+            state.favorites[parseInt(e.target.dataset.favNote, 10)].note = e.target.value;
+            saveFavorites();
+          }
+        });
+        favBody.addEventListener('click', (e) => {
+          const mv = e.target.closest('[data-fav-move]');
+          if (mv) {
+            const idx = parseInt(mv.dataset.favMove, 10);
+            moveFavItem(idx, idx + parseInt(mv.dataset.dir, 10));
+            return;
+          }
+          const del = e.target.closest('[data-fav-del]');
+          if (del) {
+            state.favorites.splice(parseInt(del.dataset.favDel, 10), 1);
+            saveFavorites(); updateKPIs(); renderTable(); renderFavDrawer();
+          }
+        });
+        favBody.addEventListener('dragstart', (e) => {
+          const card = e.target.closest('.drawer-item');
+          if (!card) return;
+          favDragSrcIdx = parseInt(card.dataset.favIdx, 10);
+          card.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+        });
+        favBody.addEventListener('dragend', () => {
+          favDragSrcIdx = null;
+          favBody.querySelectorAll('.drawer-item').forEach(el => el.classList.remove('dragging', 'drag-over'));
+        });
+        favBody.addEventListener('dragover', (e) => {
+          const card = e.target.closest('.drawer-item');
+          if (!card || favDragSrcIdx === null) return;
+          e.preventDefault();
+          favBody.querySelectorAll('.drawer-item').forEach(el => el.classList.remove('drag-over'));
+          card.classList.add('drag-over');
+        });
+        favBody.addEventListener('drop', (e) => {
+          const card = e.target.closest('.drawer-item');
+          if (!card || favDragSrcIdx === null) return;
+          e.preventDefault();
+          moveFavItem(favDragSrcIdx, parseInt(card.dataset.favIdx, 10));
+        });
 
         document.getElementById('btnDrawerSave').onclick = async () => {
           try { localStorage.setItem(BASKET_KEY, JSON.stringify(state.basket)); } catch {}
@@ -2797,7 +3215,7 @@ service cloud.firestore {
         };
         document.getElementById('btnDrawerClear').onclick = () => {
           if (!state.basket.length || !confirm('Tercih listeniz tamamen temizlensin mi?')) return;
-          state.basket = []; saveBasket(); updateKPIs(); renderTable(); renderBasketTab(); renderBasketDrawer();
+          state.basket = []; saveBasket(); updateKPIs(); renderTable(); renderBasketTab(); renderBasketDrawer(); renderFavDrawer();
         };
 
         const drawerBody = document.getElementById('drawerBody');
@@ -2818,7 +3236,7 @@ service cloud.firestore {
           const del = e.target.closest('[data-drawer-del]');
           if (del) {
             state.basket.splice(parseInt(del.dataset.drawerDel, 10), 1);
-            saveBasket(); updateKPIs(); renderTable(); renderBasketTab(); renderBasketDrawer();
+            saveBasket(); updateKPIs(); renderTable(); renderBasketTab(); renderBasketDrawer(); renderFavDrawer();
           }
         });
         drawerBody.addEventListener('dragstart', (e) => {
@@ -2952,6 +3370,7 @@ service cloud.firestore {
         document.getElementById('fHospitalType').onchange = (e) => { state.filters.hospitalType = e.target.value; applyFilters(); };
         document.getElementById('fTeskilat').onchange = (e) => { state.filters.teskilat = e.target.value; applyFilters(); };
         document.getElementById('fOnlyNotes').onchange = (e) => { state.filters.onlyNotes = e.target.checked; applyFilters(); };
+        document.getElementById('fOnlyFavs').onchange = (e) => { state.filters.onlyFavs = e.target.checked; applyFilters(); };
         document.getElementById('fOnlyBasket').onchange = (e) => { state.filters.onlyBasket = e.target.checked; applyFilters(); };
         document.querySelectorAll('.pill[data-level]').forEach(p => {
           p.onclick = () => {
@@ -2962,7 +3381,7 @@ service cloud.firestore {
         const PIN_LABELS = {
           query: 'Genel Arama', city: 'Şehir', title: 'Kadro / Ünvan', hospitalType: 'Kurum Türü',
           nit: 'Nitelik Kodu', minQuota: 'Min. Kontenjan', teskilat: 'Teşkilat', level: 'Öğrenim',
-          onlyNotes: 'Açıklamalılar', onlyBasket: 'Tercih Listem'
+          onlyNotes: 'Açıklamalılar', onlyFavs: 'Favorilerim', onlyBasket: 'Tercih Listem'
         };
         document.querySelectorAll('[data-pin-field]').forEach(chk => {
           chk.onchange = () => {
@@ -2986,7 +3405,7 @@ service cloud.firestore {
           showToast('Tüm filtre sabitlemeleri kaldırıldı.');
         };
         document.getElementById('btnResetFilters').onclick = () => {
-          const fresh = { query: '', city: '', title: '', hospitalType: '', nit: '', minQuota: '', teskilat: '', level: '', onlyNotes: false, onlyBasket: false };
+          const fresh = { query: '', city: '', title: '', hospitalType: '', nit: '', minQuota: '', teskilat: '', level: '', onlyNotes: false, onlyFavs: false, onlyBasket: false };
           for (const k of Object.keys(state.pinnedFields)) {
             if (k in fresh) fresh[k] = state.pinnedFields[k];
           }
@@ -3009,6 +3428,7 @@ service cloud.firestore {
 
         document.addEventListener('click', (e) => {
           const copyEl = e.target.closest('[data-copy]'); if (copyEl) { copyText(copyEl.dataset.copy); return; }
+          const favToggle = e.target.closest('[data-fav-toggle]'); if (favToggle) { toggleFavorite(favToggle.dataset.favToggle); return; }
           const bToggle = e.target.closest('[data-basket-toggle]'); if (bToggle) { toggleBasket(bToggle.dataset.basketToggle); return; }
           const detailBtn = e.target.closest('[data-detail-id]'); if (detailBtn) { openDetailModal(parseInt(detailBtn.dataset.detailId, 10)); return; }
           const nitClick = e.target.closest('[data-nit-click]');
@@ -3083,7 +3503,7 @@ service cloud.firestore {
             return;
           }
           const del = e.target.closest('[data-del-basket]');
-          if (del) { state.basket.splice(parseInt(del.dataset.delBasket, 10), 1); saveBasket(); updateKPIs(); renderTable(); renderBasketTab(); renderBasketDrawer(); }
+          if (del) { state.basket.splice(parseInt(del.dataset.delBasket, 10), 1); saveBasket(); updateKPIs(); renderTable(); renderBasketTab(); renderBasketDrawer(); renderFavDrawer(); }
         });
 
         document.getElementById('btnCopyBasketCodes').onclick = () => {
@@ -3097,7 +3517,7 @@ service cloud.firestore {
         document.getElementById('btnPrintBasket').onclick = () => window.print();
         document.getElementById('btnClearBasket').onclick = () => {
           if (!confirm('Tercih listeniz tamamen temizlensin mi?')) return;
-          state.basket = []; saveBasket(); updateKPIs(); renderTable(); renderBasketTab(); renderBasketDrawer();
+          state.basket = []; saveBasket(); updateKPIs(); renderTable(); renderBasketTab(); renderBasketDrawer(); renderFavDrawer();
         };
 
         document.getElementById('btnCloseModal').onclick = () => document.getElementById('detailModal').classList.remove('open');
